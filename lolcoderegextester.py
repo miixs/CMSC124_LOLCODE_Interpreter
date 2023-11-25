@@ -8,7 +8,7 @@ RE_numbar = r"(-?\d+\.\d*)|(\.\d+)"
 RE_yarn = r"(\'.*\'|\".*\")"
 RE_identifier = r"[a-zA-Z][a-zA-Z0-9\_]*"
 
-regex = r"\bHAI\b"
+regex = r"O RLY\?"
 
 f = open("code.lol", "r")
 lolcode = f.read()
@@ -16,6 +16,6 @@ lolcode = f.read()
 #     line.strip()
 print(lolcode)
 print("REGEX TEST")
-regex_str = re.findall(RE_yarn, lolcode)
+regex_str = re.findall(regex, lolcode)
 print(regex_str)
 f.close()
