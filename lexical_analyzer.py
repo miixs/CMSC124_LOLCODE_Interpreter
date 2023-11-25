@@ -51,7 +51,6 @@ scanned_lolcode = scan_code(lolcode)
 lines = scanned_lolcode.split("\n")
 print(lines)
 
-
 # ============================= ANALYZE CODE =========================
 
 keywords = re.findall(RE_keyword, scanned_lolcode)
@@ -77,35 +76,23 @@ analyzed_lolcode = re.sub(RE_identifier, "", analyzed_lolcode)
 
 print(analyzed_lolcode)
 
-print("There Are ", len(keywords), "keywords: ", keywords)
+print("There are", len(keywords), "keywords:", keywords)
 print("\n")
 
-print("There Are ", len(types), "types: ", types)
+print("There are", len(types), "types:", types)
 print("\n")
 
-print("There Are ", len(troofs), "troofs: ", troofs)
+print("There are", len(troofs), "troofs:", troofs)
 print("\n")
 
-print("There Are ", len(numbrs), "numbrs: ", numbrs)
+print("There are", len(numbrs), "numbrs:", numbrs)
 print("\n")
 
-print("There Are ", len(numbars), "numbars: ", numbars)
+print("There are", len(numbars), "numbars:", numbars)
 print("\n")
 
-print("There Are ", len(yarns), "yarns: ", yarns)
+print("There are", len(yarns), "yarns:", yarns)
 print("\n")
 
-print("There Are ", len(identifiers), "identifiers: ", identifiers)
+print("There are", len(identifiers), "identifiers:", identifiers)
 print("\n")
-
-# print("There Are ", len(Keywords_Output), "Keywords: ", Keywords_Output)
-# print("\n")
-# print("There Are ", len(Identifiers_Output),
-#       "Identifiers: ", Identifiers_Output)
-# print("\n")
-# print("There Are ", len(Headers_Output), "Header Files: ", Headers_Output)
-# print("\n")
-# print("There Are", len(Symbols_Output), "Symbols:", Symbols_Output)
-# print("\n")
-# print("There Are ", len(Numerals_Output), "Numerals:", Numerals_Output)
-# print("\n")
