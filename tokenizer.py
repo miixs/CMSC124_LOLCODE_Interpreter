@@ -5,9 +5,9 @@ class Lexical_Analyzer:
     def __init__(self, filename):
         self.tokens = []
         self.scan_code(filename)
-        print(self.lolcode)
         self.tokenize()
         self.display_tokens()
+        self.save_tokens()
 
     def read_program(self, filename):
         f = open(filename, "r")
@@ -103,9 +103,17 @@ class Lexical_Analyzer:
 
     def display_tokens(self):
         for token in self.tokens:
-            if (token[1] == 'Whitespace'):
-                # if (token[1] == 'Newline') | (token[1] == 'Whitespace'):
+            # if (token[1] == 'Whitespace'):
+            if (token[1] == 'Newline') | (token[1] == 'Whitespace'):
                 continue
             classification = token[1].replace("_", " ")
             print("{:<15} {:<25} line: {:<10}".format(
                 token[0], classification, token[2]))
+
+    def save_tokens(self):
+        with open("lexemes.txt", "w") as file:
+            for token in self.tokens:
+                # if (token[1] == 'Whitespace'):
+                if (token[1] == 'Newline') | (token[1] == 'Whitespace'):
+                    continue
+                file.write(f'{token}\n')
