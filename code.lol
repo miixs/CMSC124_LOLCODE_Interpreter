@@ -1,4 +1,5 @@
 HAI
+LIKEHAI NOW WHAT
 HOW IZ I POWERTWO YR NUM
     BTW RETURN 1 IF 2 TO POWER OF 0
     BOTH SAEM NUM AN 0
@@ -20,57 +21,8 @@ HOW IZ I POWERTWO YR NUM
     VISIBLE "yey ebuye"
     BTW OUTPUT: 8
     VISIBLE I IZ POWERTWO YR 004 MKAY
-KTHXBYEE
+KTHXBYE BRO
 I HAS A
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+WTF
 
 

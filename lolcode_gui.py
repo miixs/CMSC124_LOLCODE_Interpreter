@@ -1,18 +1,19 @@
 import os
 import tkinter as tk
-import lexical_analyzer as la
 from tkinter import filedialog
-from test import Lexical_Analyzer
+from tokenizer import Lexical_Analyzer
 
 file_path = ""
 filename = ""
 
 
 def run_program(filename):
+    lexer = Lexical_Analyzer(filename)
+    if 'Invalid' in lexer.tokens:
+        print("Unknown keyword")
     # lolcode = la.read_program(filename)
     # lolcode = la.scan_code(lolcode)
     # print(lolcode)
-    lexer = Lexical_Analyzer(filename)
     # lexer.tokenize()
     # lexer.display_tokens()
 

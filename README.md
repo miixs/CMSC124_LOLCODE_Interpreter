@@ -21,6 +21,7 @@ SYMBOL TABLE<br/>
 --- di ko pa alam ano laman, basta name of variable and value<br/>
 
 ## BUGS 
-- no symbol table yet<br/>
-- fix regex in HAI/KTHXBYE<br/>
+- no symbol table yet
+- no error_handling, kita na ano invalid (bukod sa spelling mistake)
 - understand logic mejo spagetthi
+- bugged [[TAB]] when editing in filedialog

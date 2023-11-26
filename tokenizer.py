@@ -5,6 +5,7 @@ class Lexical_Analyzer:
     def __init__(self, filename):
         self.tokens = []
         self.scan_code(filename)
+        print(self.lolcode)
         self.tokenize()
         self.display_tokens()
 
@@ -14,20 +15,21 @@ class Lexical_Analyzer:
         f.close()
 
     def remove_comments(self):
-        removed_single_comments = re.sub(r"BTW .*\n", "", self.lolcode)
+        removed_single_comments = re.sub(r"BTW .*\n", "\n", self.lolcode)
         lolcode_removed_comments = re.sub(
-            r"OBTW .*TLDR", "", removed_single_comments)
+            r"OBTW .*TLDR", "\n", removed_single_comments)
         self.lolcode = lolcode_removed_comments
 
     def remove_indents(self):
-        self.lolcode = re.sub(r"\n\s+", r"\n", self.lolcode)
+        self.lolcode = re.sub(r"[\r\n][^\r\n][\t\s]+", r"\n", self.lolcode)
 
     def scan_code(self, filename):
         self.read_program(filename)
-        self.remove_comments()
         self.remove_indents()
+        self.remove_comments()
 
     def tokenize(self):
+        line_count = 1
         # Define regular expressions for different token types
         token_patterns = [
             (r'WAZZUP|BUHBYE', 'Data_Section_Delimiter'),
@@ -59,7 +61,7 @@ class Lexical_Analyzer:
             (r'IF U SAY SO', 'End_Function_Statement'),
             (r'GTFO', 'Noob_Return'),
             (r'FOUND YR', 'Return'),
-            (r'ITZ', 'Variable_Declaration_Identifier'),
+            (r'ITZ', 'Var_Dec_Identifier'),
             (r'AN', 'Argument_Identifier'),
             (r'I IZ', 'Start_Function_Call'),
             (r'MKAY', 'End_Function_Call'),
@@ -72,14 +74,12 @@ class Lexical_Analyzer:
         ]
 
         error_patterns = [
-            (r'[\r\n]+', 'Newline'),
+            (r'\n', 'Newline'),
             (r'\s+', 'Whitespace'),
             (r'\S+', 'Invalid')
         ]
 
-        start_end = [
-            (r'HAI|KTHXBYE', 'Code_Delimiter'),
-        ]
+        start_end = r'(?P<Code_Delimiter>(^HAI|\sHAI|KTHXBYE$|KTHXBYE\s))'
 
         regex_patterns = '|'.join(
             f'(?P<{name}>(?<=\s)({pattern})(?=\s))' for pattern, name in token_patterns)
@@ -87,7 +87,7 @@ class Lexical_Analyzer:
         error_handling = '|'.join(
             f'(?P<{name}>{pattern})' for pattern, name in error_patterns)
 
-        all_patterns = regex_patterns + '|' + error_handling
+        all_patterns = start_end + '|' + regex_patterns + '|' + error_handling
 
         regex = re.compile(all_patterns, re.MULTILINE)
 
@@ -96,12 +96,16 @@ class Lexical_Analyzer:
         matches = regex.finditer(self.lolcode)
         for match in matches:
             classification = match.lastgroup
+            if classification == 'Newline':
+                line_count += 1
             token = match.group(classification)
-            self.tokens.append((token, classification))
+            self.tokens.append((token, classification, line_count))
 
     def display_tokens(self):
         for token in self.tokens:
-            if (token[1] == 'Newline') | (token[1] == 'Whitespace'):
+            if (token[1] == 'Whitespace'):
+                # if (token[1] == 'Newline') | (token[1] == 'Whitespace'):
                 continue
             classification = token[1].replace("_", " ")
-            print("{:<15} {:<15}".format(token[0], classification))
+            print("{:<15} {:<25} line: {:<10}".format(
+                token[0], classification, token[2]))
