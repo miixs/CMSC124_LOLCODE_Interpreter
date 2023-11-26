@@ -1,0 +1,107 @@
+import re
+
+
+class Lexical_Analyzer:
+    def __init__(self, filename):
+        self.tokens = []
+        self.scan_code(filename)
+        self.tokenize()
+        self.display_tokens()
+
+    def read_program(self, filename):
+        f = open(filename, "r")
+        self.lolcode = f.read()
+        f.close()
+
+    def remove_comments(self):
+        removed_single_comments = re.sub(r"BTW .*\n", "", self.lolcode)
+        lolcode_removed_comments = re.sub(
+            r"OBTW .*TLDR", "", removed_single_comments)
+        self.lolcode = lolcode_removed_comments
+
+    def remove_indents(self):
+        self.lolcode = re.sub(r"\n\s+", r"\n", self.lolcode)
+
+    def scan_code(self, filename):
+        self.read_program(filename)
+        self.remove_comments()
+        self.remove_indents()
+
+    def tokenize(self):
+        # Define regular expressions for different token types
+        token_patterns = [
+            (r'WAZZUP|BUHBYE', 'Data_Section_Delimiter'),
+            (r'I HAS A', 'Variable_Declaration'),
+            (r'R', 'Assignment'),
+            (r'SUM OF|DIFF OF|PRODUKT OF|QUOSHUNT OF|MOD OF|BIGGR OF|SMALLR OF',
+             'Arithmetic_Operation'),
+            (r'BOTH OF|EITHER OF|WON OF|NOT|ANY OF|ALL OF', 'Boolean_Operation'),
+            (r'BOTH SAEM|DIFFRINT', 'Comparison_Operation'),
+            (r'SMOOSH', 'Concatenation'),
+            (r'MAEK', 'Typecast_Operation'),
+            (r'A|IS NOW A', 'Type_Indicator'),
+            (r'VISIBLE', 'Print_Statement'),
+            (r'GIMMEH', 'Input_Statement'),
+            (r'O RLY\?', 'Start_If_Else_Statement'),
+            (r'YA RLY', 'If_Block'),
+            (r'MEBBE', 'Else_If_Block'),
+            (r'NO WAI', 'Else_Block'),
+            (r'OIC', 'End_If_Else_Statement'),
+            (r'WTF\?', 'Start_Switch_Case_Statement'),
+            (r'OMG', 'Case_Block'),
+            (r'OMGWTF', 'Default_Block'),
+            (r'IM IN YR', 'Start_Loop_Statement'),
+            (r'UPPIN|NERFIN', 'Loop_Operation'),
+            (r'YR', 'Parameter_Identifier'),
+            (r'TIL|WILE', 'Condition_Expression'),
+            (r'IM OUTTA YR', 'End_Loop_Statement'),
+            (r'HOW IZ I', 'Start_Function_Statement'),
+            (r'IF U SAY SO', 'End_Function_Statement'),
+            (r'GTFO', 'Noob_Return'),
+            (r'FOUND YR', 'Return'),
+            (r'ITZ', 'Variable_Declaration_Identifier'),
+            (r'AN', 'Argument_Identifier'),
+            (r'I IZ', 'Start_Function_Call'),
+            (r'MKAY', 'End_Function_Call'),
+            (r'NOOB|NUMBR|NUMBAR|YAR|TROOF', 'Type_Literal'),
+            (r'WIN|FAIL', 'Troof_Literal'),
+            (r'-?[1-9]*0?\.[0-9]+', 'Numbar_Literal'),
+            (r'-?0|[1-9]+[0-9]*', 'Numbr_Literal'),
+            (r'\'.*\'|".*"', 'Yarn_Literal'),
+            (r'[a-zA-Z][a-zA-Z0-9\_]*', 'Identifier'),
+        ]
+
+        error_patterns = [
+            (r'[\r\n]+', 'Newline'),
+            (r'\s+', 'Whitespace'),
+            (r'\S+', 'Invalid')
+        ]
+
+        start_end = [
+            (r'HAI|KTHXBYE', 'Code_Delimiter'),
+        ]
+
+        regex_patterns = '|'.join(
+            f'(?P<{name}>(?<=\s)({pattern})(?=\s))' for pattern, name in token_patterns)
+
+        error_handling = '|'.join(
+            f'(?P<{name}>{pattern})' for pattern, name in error_patterns)
+
+        all_patterns = regex_patterns + '|' + error_handling
+
+        regex = re.compile(all_patterns, re.MULTILINE)
+
+        # print(combined_patterns)
+
+        matches = regex.finditer(self.lolcode)
+        for match in matches:
+            classification = match.lastgroup
+            token = match.group(classification)
+            self.tokens.append((token, classification))
+
+    def display_tokens(self):
+        for token in self.tokens:
+            if (token[1] == 'Newline') | (token[1] == 'Whitespace'):
+                continue
+            classification = token[1].replace("_", " ")
+            print("{:<15} {:<15}".format(token[0], classification))
