@@ -1,4 +1,5 @@
 import re
+from regex import Regex_for_Lexemes as RE
 
 
 def read_program(filename):
@@ -16,16 +17,19 @@ def remove_comments(lolcode):
 
 
 def remove_indents(lolcode):
-    return re.sub(r"\n\s", r"\n", lolcode)
+    return re.sub(r"\n\s+", r"\n", lolcode)
 
 
 def scan_code(lolcode):
     return remove_indents(remove_comments(lolcode))
 
 
+def error_handling(lolcode):
+    return 0
 # lookbehind and lookahead
 # (?<=\s)
 # (?=\s)
+
 
 RE_keyword = r"\b(HAI|KTHXBYE|WAZZUP|BUHBYE|BTW|OBTW|TLDR|I HAS A|ITZ|R|SUM OF|DIFF OF|PRODUKT OF|QUOSHUNT OF|MOD OF|BIGGR OF|SMALLR OF|BOTH OF|EITHER OF|WON OF|NOT|ANY OF|ALL OF|BOTH SAEM|DIFFRINT|SMOOSH|MAEK|A|IS NOW A|VISIBLE|GIMMEH|O RLY\?|YA RLY|MEBBE|NO WAI|OIC|WTF\?|OMG|OMGWTF|IM IN YR|UPPIN|NERFIN|YR|TIL|WILE|IM OUTTA YR|HOW IZ I|IF U SAY SO|GTFO|FOUND YR|I IZ|MKAY)\b"
 RE_type = r"\b(NOOB|NUMBR|NUMBAR|YARN|TROOF)\b"
@@ -51,9 +55,7 @@ RE_identifier = r"[a-zA-Z][a-zA-Z0-9\_]*"
 
 lolcode = read_program("code.lol")
 scanned_lolcode = scan_code(lolcode)
-# print(scanned_lolcode)
-lines = scanned_lolcode.split("\n")
-print(lines)
+print(scanned_lolcode)
 
 # ============================= ANALYZE CODE =========================
 
@@ -79,6 +81,9 @@ identifiers = re.findall(RE_identifier, analyzed_lolcode)
 analyzed_lolcode = re.sub(RE_identifier, "", analyzed_lolcode)
 
 print(analyzed_lolcode)
+
+lines = analyzed_lolcode.split("\n")
+print(lines)
 
 print("There are", len(keywords), "keywords:", keywords)
 print("\n")

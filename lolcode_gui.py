@@ -1,33 +1,47 @@
 import os
 import tkinter as tk
+import lexical_analyzer as la
 from tkinter import filedialog
-
+from test import Lexical_Analyzer
 
 file_path = ""
+filename = ""
+
+
+def run_program(filename):
+    # lolcode = la.read_program(filename)
+    # lolcode = la.scan_code(lolcode)
+    # print(lolcode)
+    lexer = Lexical_Analyzer(filename)
+    # lexer.tokenize()
+    # lexer.display_tokens()
 
 
 def open_file():
+    global filename, file_path
+
     fp = filedialog.askopenfilename(title="Select a file", filetypes=[
-        ("Text files", "*.txt"), ("All files", "*.*")])
+        ("LOL files", "*.lol"), ("All files", "*.*")])
 
     if fp:
         with open(fp, 'r') as file:
+            filename = os.path.basename(fp)
+            file_path = fp
+
             content = file.read()
             text.delete(1.0, tk.END)
             text.insert(tk.END, content)
-            filename = os.path.basename(fp)
             header_label.config(text=filename)
-            root.title(f"File Viewer - {fp}")
-
-    global file_path
-    file_path = fp
+            root.title(f"LOL CODE Interpreter - {fp}")
 
 
-def save_file(file_path):
+def save_file():
+    global file_path, filename
+
     with open(file_path, 'w') as file:
         file.write(text.get(1.0, tk.END))
-        root.title(f"File Viewer - {file_path}")
 
+    run_program(filename)
     # insert run function after saving
 
 
@@ -53,7 +67,7 @@ text.pack(padx=10, pady=10)
 
 # Create a "Save" button to save the edited content
 save_button = tk.Button(
-    root, text="Run", command=lambda: save_file(file_path))
+    root, text="Run", command=save_file)
 save_button.pack(side=tk.RIGHT, padx=5)
 
 # Run the Tkinter event loop

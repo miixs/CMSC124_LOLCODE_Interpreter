@@ -9,7 +9,7 @@ HOW IZ I POWERTWO YR NUM
 
 
     BTW CALCULATE 2 TO POWER OF NUM
-    I HAS A INDEX ITZ 0
+    I HAS A INDEX ITZ 00011
     I HAS A TOTAL ITZ 1
     IM IN YR LOOP UPPIN YR INDEX TIL BOTH SAEM INDEX AN NUM
         TOTAL R PRODUKT OF TOTAL AN 2
@@ -17,7 +17,60 @@ HOW IZ I POWERTWO YR NUM
 
     FOUND YR TOTAL
     IF U SAY SO
-    VISIBLE "yey e  buye"
+    VISIBLE "yey ebuye"
     BTW OUTPUT: 8
-    VISIBLE I IZ POWERTWO YR 4 MKAY
-KTHXBYE
+    VISIBLE I IZ POWERTWO YR 004 MKAY
+KTHXBYEE
+I HAS A
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
