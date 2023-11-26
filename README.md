@@ -11,11 +11,16 @@
 ### correct symbol table
 
 LEXICAL ANALYZER
-|
---- scan code to ignore comments and unnecessary whitespaces
-    |
-    --- analyzes code to make tokens
+|<br/>
+--- scan code to ignore comments and unnecessary whitespaces<br/>
+    |<br/>
+    --- analyzes code to make tokens<br/>
 
-SYMBOL TABLE
-|
---- di ko pa alam ano laman, basta name of variable and value
+SYMBOL TABLE<br/>
+|<br/>
+--- di ko pa alam ano laman, basta name of variable and value<br/>
+
+## BUGS 
+- no symbol table yet<br/>
+- fix regex in HAI/KTHXBYE<br/>
+- understand logic mejo spagetthi
