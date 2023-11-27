@@ -10,7 +10,7 @@
 ## symbol table
 ### correct symbol table
 
-LEXICAL ANALYZER
+LEXICAL ANALYZER<br/>
 |<br/>
 --- scan code to ignore comments and unnecessary whitespaces<br/>
     |<br/>
