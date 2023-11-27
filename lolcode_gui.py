@@ -1,7 +1,7 @@
 import os
 import tkinter as tk
 from tkinter import filedialog
-from tokenizer import Lexical_Analyzer
+from lexical_analyzer import Lexical_Analyzer
 
 file_path = ""
 filename = ""
@@ -16,6 +16,7 @@ def run_program(filename):
     lexemes = Lexical_Analyzer(filename)
     if 'Invalid' in lexemes.tokens:
         print("Unknown keyword")
+        os.exit()
 
     show_lexemes(lexemes)
     # lolcode = la.read_program(filename)

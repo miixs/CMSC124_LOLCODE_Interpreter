@@ -1,107 +1,132 @@
 import re
-from regex import Regex_for_Lexemes as RE
 
 
-def read_program(filename):
-    f = open(filename, "r")
-    lolcode = f.read()
-    f.close()
-    return lolcode
+class Lexical_Analyzer:
+    def __init__(self, filename):
+        self.tokens = []
+        self.scan_code(filename)
+        print(self.lolcode)
+        self.tokenize()
+        self.display_tokens()
+        self.save_tokens()
 
+    def read_program(self, filename):
+        f = open(filename, "r")
+        self.lolcode = f.read()
+        f.close()
 
-def remove_comments(lolcode):
-    removed_single_comments = re.sub(r"BTW .*\n", "", lolcode)
-    lolcode_removed_comments = re.sub(
-        r"OBTW .*TLDR", "", removed_single_comments)
-    return lolcode_removed_comments
+    def remove_comments(self):
+        removed_comments = re.sub(r"\s+BTW .*\n", "\n\n", self.lolcode)
+        multiline_comments = re.findall(
+            r"\n\s*OBTW[\s\S]*TLDR\n", removed_comments)
+        print("MULTILINE COMMENTS: ", multiline_comments)
+        for multiline_comment in multiline_comments:
+            RE_newline = re.compile(r"\n")
+            matches = RE_newline.finditer(multiline_comment)
+            newlines_to_replace = r"\n"
+            for match in matches:
+                newlines_to_replace += r"\n"
 
+            removed_comments = re.sub(
+                multiline_comment, newlines_to_replace, removed_comments)
 
-def remove_indents(lolcode):
-    return re.sub(r"\n\s+", r"\n", lolcode)
+        self.lolcode = removed_comments
 
+    def remove_indents(self):
+        self.lolcode = re.sub(r"[\r\n][^\r\n][\t\s]+", r"\n", self.lolcode)
 
-def scan_code(lolcode):
-    return remove_indents(remove_comments(lolcode))
+    def scan_code(self, filename):
+        self.read_program(filename)
+        self.remove_indents()
+        self.remove_comments()
 
+    def tokenize(self):
+        line_count = 1
+        # Define regular expressions for different token types
+        token_patterns = [
+            (r'WAZZUP|BUHBYE', 'Data_Section_Delimiter'),
+            (r'I HAS A', 'Variable_Declaration'),
+            (r'R', 'Assignment'),
+            (r'SUM OF|DIFF OF|PRODUKT OF|QUOSHUNT OF|MOD OF|BIGGR OF|SMALLR OF',
+             'Arithmetic_Operation'),
+            (r'BOTH OF|EITHER OF|WON OF|NOT|ANY OF|ALL OF', 'Boolean_Operation'),
+            (r'BOTH SAEM|DIFFRINT', 'Comparison_Operation'),
+            (r'SMOOSH', 'Concatenation'),
+            (r'MAEK', 'Typecast_Operation'),
+            (r'A|IS NOW A', 'Type_Indicator'),
+            (r'VISIBLE', 'Print_Statement'),
+            (r'GIMMEH', 'Input_Statement'),
+            (r'O RLY\?', 'Start_If_Else_Statement'),
+            (r'YA RLY', 'If_Block'),
+            (r'MEBBE', 'Else_If_Block'),
+            (r'NO WAI', 'Else_Block'),
+            (r'OIC', 'End_If_Else_Statement'),
+            (r'WTF\?', 'Start_Switch_Case_Statement'),
+            (r'OMG', 'Case_Block'),
+            (r'OMGWTF', 'Default_Block'),
+            (r'IM IN YR', 'Start_Loop_Statement'),
+            (r'UPPIN|NERFIN', 'Loop_Operation'),
+            (r'YR', 'Parameter_Identifier'),
+            (r'TIL|WILE', 'Condition_Expression'),
+            (r'IM OUTTA YR', 'End_Loop_Statement'),
+            (r'HOW IZ I', 'Start_Function_Statement'),
+            (r'IF U SAY SO', 'End_Function_Statement'),
+            (r'GTFO', 'Noob_Return'),
+            (r'FOUND YR', 'Return'),
+            (r'ITZ', 'Var_Dec_Identifier'),
+            (r'AN', 'Argument_Identifier'),
+            (r'I IZ', 'Start_Function_Call'),
+            (r'MKAY', 'End_Function_Call'),
+            (r'NOOB|NUMBR|NUMBAR|YAR|TROOF', 'Type_Literal'),
+            (r'WIN|FAIL', 'Troof_Literal'),
+            (r'-?[1-9]*0?\.[0-9]+', 'Numbar_Literal'),
+            (r'-?0|[1-9]+[0-9]*', 'Numbr_Literal'),
+            (r'\'.*\'|".*"', 'Yarn_Literal'),
+            (r'[a-zA-Z][a-zA-Z0-9\_]*', 'Identifier'),
+        ]
 
-def error_handling(lolcode):
-    return 0
-# lookbehind and lookahead
-# (?<=\s)
-# (?=\s)
+        error_patterns = [
+            (r'[\r\n]', 'Newline'),
+            (r'\s+', 'Whitespace'),
+            (r'\S+', 'Invalid')
+        ]
 
+        start_end = r'(?P<Code_Delimiter>(^HAI|\sHAI|KTHXBYE$|KTHXBYE\s))'
 
-RE_keyword = r"\b(HAI|KTHXBYE|WAZZUP|BUHBYE|BTW|OBTW|TLDR|I HAS A|ITZ|R|SUM OF|DIFF OF|PRODUKT OF|QUOSHUNT OF|MOD OF|BIGGR OF|SMALLR OF|BOTH OF|EITHER OF|WON OF|NOT|ANY OF|ALL OF|BOTH SAEM|DIFFRINT|SMOOSH|MAEK|A|IS NOW A|VISIBLE|GIMMEH|O RLY\?|YA RLY|MEBBE|NO WAI|OIC|WTF\?|OMG|OMGWTF|IM IN YR|UPPIN|NERFIN|YR|TIL|WILE|IM OUTTA YR|HOW IZ I|IF U SAY SO|GTFO|FOUND YR|I IZ|MKAY)\b"
-RE_type = r"\b(NOOB|NUMBR|NUMBAR|YARN|TROOF)\b"
-RE_troof = r"\b(WIN|FAIL)\b"
-RE_numbr = r"-?\d+"
-RE_numbar = r"(-?\d+\.\d*)|(\.\d+)"
-RE_yarn = r"(\'.*\'|\".*\")"
-RE_specialchar = r"[$&+,:;=?@#|'<>.-^*()%!]"
-RE_identifier = r"[a-zA-Z][a-zA-Z0-9\_]*"
+        regex_patterns = '|'.join(
+            f'(?P<{name}>(?<=\s)({pattern})(?=\s))' for pattern, name in token_patterns)
 
-# keywords = []
-# types = []
-# troofs = []
-# numbrs = []
-# numbars = []
-# yarns = []
-# identifiers = []
+        error_handling = '|'.join(
+            f'(?P<{name}>{pattern})' for pattern, name in error_patterns)
 
-# lexeme_counter = 0
+        all_patterns = start_end + '|' + regex_patterns + '|' + error_handling
 
+        regex = re.compile(all_patterns, re.MULTILINE)
 
-# ============================== SCAN CODE ==========================
+        # print(combined_patterns)
 
-lolcode = read_program("code.lol")
-scanned_lolcode = scan_code(lolcode)
-print(scanned_lolcode)
+        matches = regex.finditer(self.lolcode)
+        for match in matches:
+            classification = match.lastgroup
+            if classification == 'Newline':
+                line_count += 1
+            token = match.group(classification)
+            self.tokens.append((token, classification, line_count))
 
-# ============================= ANALYZE CODE =========================
+    def display_tokens(self):
+        print("\n\n\n\n======= SHOWING LEXEMES =======")
+        for token in self.tokens:
+            if (token[1] == 'Whitespace'):
+                # if (token[1] == 'Newline') | (token[1] == 'Whitespace'):
+                continue
+            classification = token[1].replace("_", " ")
+            print("{:<15} {:<25} line: {:<10}".format(
+                token[0], classification, token[2]))
 
-keywords = re.findall(RE_keyword, scanned_lolcode)
-analyzed_lolcode = re.sub(RE_keyword, "", scanned_lolcode)
-
-types = re.findall(RE_type, analyzed_lolcode)
-analyzed_lolcode = re.sub(RE_keyword, "", analyzed_lolcode)
-
-troofs = re.findall(RE_troof, analyzed_lolcode)
-analyzed_lolcode = re.sub(RE_troof, "", analyzed_lolcode)
-
-numbrs = re.findall(RE_numbr, analyzed_lolcode)
-analyzed_lolcode = re.sub(RE_numbr, "", analyzed_lolcode)
-
-numbars = re.findall(RE_numbar, analyzed_lolcode)
-analyzed_lolcode = re.sub(RE_numbar, "", analyzed_lolcode)
-
-yarns = re.findall(RE_yarn, analyzed_lolcode)
-analyzed_lolcode = re.sub(RE_yarn, "", analyzed_lolcode)
-
-identifiers = re.findall(RE_identifier, analyzed_lolcode)
-analyzed_lolcode = re.sub(RE_identifier, "", analyzed_lolcode)
-
-print(analyzed_lolcode)
-
-lines = analyzed_lolcode.split("\n")
-print(lines)
-
-print("There are", len(keywords), "keywords:", keywords)
-print("\n")
-
-print("There are", len(types), "types:", types)
-print("\n")
-
-print("There are", len(troofs), "troofs:", troofs)
-print("\n")
-
-print("There are", len(numbrs), "numbrs:", numbrs)
-print("\n")
-
-print("There are", len(numbars), "numbars:", numbars)
-print("\n")
-
-print("There are", len(yarns), "yarns:", yarns)
-print("\n")
-
-print("There are", len(identifiers), "identifiers:", identifiers)
-print("\n")
+    def save_tokens(self):
+        with open("lexemes.txt", "w") as file:
+            for token in self.tokens:
+                # if (token[1] == 'Whitespace'):
+                if (token[1] == 'Newline') | (token[1] == 'Whitespace'):
+                    continue
+                file.write(f'{token}\n')
