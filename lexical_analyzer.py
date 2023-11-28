@@ -42,8 +42,9 @@ class Lexical_Analyzer:
 
     def tokenize(self):
         line_count = 1
-        # Define regular expressions for different token types
-        token_patterns = [
+
+        # regex
+        RE_keywords = [
             (r'WAZZUP|BUHBYE', 'Data_Section_Delimiter'),
             (r'I HAS A', 'Variable_Declaration'),
             (r'R', 'Assignment'),
@@ -77,15 +78,18 @@ class Lexical_Analyzer:
             (r'AN', 'Argument_Identifier'),
             (r'I IZ', 'Start_Function_Call'),
             (r'MKAY', 'End_Function_Call'),
+        ]
+
+        RE_non_keywords = [
             (r'NOOB|NUMBR|NUMBAR|YAR|TROOF', 'Type_Literal'),
             (r'WIN|FAIL', 'Troof_Literal'),
             (r'-?[1-9]*0?\.[0-9]+', 'Numbar_Literal'),
             (r'-?0|[1-9]+[0-9]*', 'Numbr_Literal'),
             (r'\'.*\'|".*"', 'Yarn_Literal'),
-            (r'[a-zA-Z][a-zA-Z0-9\_]*', 'Identifier'),
+            (r'[a-zA-Z][a-zA-Z0-9\_]*', 'Identifier')
         ]
 
-        error_patterns = [
+        RE_error_handling = [
             (r'[\r\n]', 'Newline'),
             (r'\s+', 'Whitespace'),
             (r'\S+', 'Invalid')
@@ -93,25 +97,49 @@ class Lexical_Analyzer:
 
         start_end = r'(?P<Code_Delimiter>(^HAI|\sHAI|KTHXBYE$|KTHXBYE\s))'
 
-        regex_patterns = '|'.join(
-            f'(?P<{name}>(?<=\s)({pattern})(?=\s))' for pattern, name in token_patterns)
-
-        error_handling = '|'.join(
-            f'(?P<{name}>{pattern})' for pattern, name in error_patterns)
-
-        all_patterns = start_end + '|' + regex_patterns + '|' + error_handling
+        keyword_patterns = '|'.join(
+            f'(?P<{name}>(?<=\s)({pattern})(?=\s))' for pattern, name in RE_keywords)
+        non_keyword_patterns = '|'.join(
+            f'(?P<{name}>(?<=\s)({pattern})(?=\s))' for pattern, name in RE_non_keywords)
+        error_patterns = '|'.join(
+            f'(?P<{name}>{pattern})' for pattern, name in RE_error_handling)
+        all_patterns = start_end + '|' + keyword_patterns + \
+            '|' + non_keyword_patterns + '|' + error_patterns
 
         regex = re.compile(all_patterns, re.MULTILINE)
 
-        # print(combined_patterns)
-
         matches = regex.finditer(self.lolcode)
+        print("SHOWING MATCHES\n\n\n\n\n\n")
         for match in matches:
+            print(match)
             classification = match.lastgroup
             if classification == 'Newline':
                 line_count += 1
             token = match.group(classification)
+            print("token:" + match.group(classification))
             self.tokens.append((token, classification, line_count))
+        print("\n\n\n\n\n\n")
+        self.handle_spelling_error(RE_keywords)
+
+    def handle_spelling_error(self, RE_keywords):
+        print("========POTENTIAL ERRORS=======")
+        # list of strings of all keyword regexes
+        RE_keywords_in_list = [a.replace("\\", "").split(
+            '|') for (a, b) in RE_keywords]
+        RE_keywords_in_list = [
+            item for sublist in RE_keywords_in_list for item in sublist]
+        RE_keywords_in_list.extend(["HAI", "KTHXBYE"])
+
+        # find token that looks like a keyword
+        for token in self.tokens:
+            if (token[1] == "Identifier") & (len(token[0]) > 1):
+                print(token[0])
+                for keyword in RE_keywords_in_list:
+                    # print(f'{token}: {keyword}')
+                    if (self.compare_strings(token[0], keyword)):
+                        print(f"{token[0]}: u might mean {keyword}")
+        # print(RE_keywords_in_list)
+        print("\n\n\n\n\n\n")
 
     def display_tokens(self):
         print("\n\n\n\n======= SHOWING LEXEMES =======")
@@ -130,3 +158,24 @@ class Lexical_Analyzer:
                 if (token[1] == 'Newline') | (token[1] == 'Whitespace'):
                     continue
                 file.write(f'{token}\n')
+
+    def compare_strings(self, str1, str2):
+        # not a spelling error
+        if abs(len(str1) - len(str2)) > 1:
+            return False
+
+        num_of_diff_char = 0
+        length = len(str1) if len(str1) < len(str2) else len(str2)
+
+        # if equal length, and only 1 diff char: spelling mistake
+        if len(str1) == len(str2):
+            print(str1, str2)
+            for i in range(length):
+                if str1[i] != str2[i]:
+                    num_of_diff_char += 1
+                print(str1[i], str2[i], num_of_diff_char)
+            return (num_of_diff_char == 1)
+        # if unequal length, delete the one extra char and see if equal
+        # else:
+        #     removed_char = str2.replace(diffchar, "")
+        return False
