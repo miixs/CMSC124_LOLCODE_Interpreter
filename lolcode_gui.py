@@ -1,11 +1,13 @@
 import os
 import tkinter as tk
-from tkinter import filedialog
+import customtkinter as ctk
+from tkinter import Menu, filedialog, font
 from lexical_analyzer import Lexical_Analyzer
 
 file_path = ""
 filename = ""
 
+ctk.set_default_color_theme("dark-blue")
 
 def update_button_width():
     button_width = root.winfo_width() // 10  # Adjust the factor as needed
@@ -69,6 +71,45 @@ def show_lexemes(lexemes):
 root = tk.Tk()
 root.title("LOL CODE Intepreter")
 
+# create a menubar
+menubar = Menu(root)
+root.config(menu=menubar)
+
+# create the file_menu
+file_menu = Menu(
+    menubar,
+    tearoff=0
+)
+
+# add menu items to the File menu
+file_menu.add_command(label='Open', command=open_file)
+
+# add Exit menu item
+file_menu.add_command(
+    label='Exit',
+    command=root.destroy
+)
+
+# add the File menu to the menubar
+menubar.add_cascade(
+    label="File",
+    menu=file_menu
+)
+
+# create the Help menu
+help_menu = Menu(
+    menubar,
+    tearoff=0
+)
+
+help_menu.add_command(label='About...')
+
+# add the Help menu to the menubar
+menubar.add_cascade(
+    label="Help",
+    menu=help_menu
+)
+
 # Create a header frame
 header_frame = tk.Frame(root)
 header_frame.grid(row=0, column=0, columnspan=1, pady=10)
@@ -78,29 +119,37 @@ header_label = tk.Label(header_frame, text=filename)
 header_label.grid(row=0, column=0, columnspan=1, pady=10)
 
 # Create a header frame
+src_frame = tk.Frame(root)
+src_frame.grid(row=0, column=0, columnspan=1, pady=10)
+
+# Create a header label
+src_label = tk.Label(src_frame, text="Source Code")
+src_label.grid(row=0, column=0, columnspan=1, pady=10)
+
+# Create a header frame
 lexemes_frame = tk.Frame(root)
 lexemes_frame.grid(row=0, column=1, columnspan=1, pady=10)
 
 # Create a header label
-lexemes_label = tk.Label(lexemes_frame, text="Lexemes")
+lexemes_label = tk.Label(lexemes_frame, text="Symbol Table")
 lexemes_label.grid(row=0, column=1, columnspan=1, pady=10)
 
-# Create a header frame
-symboltable_frame = tk.Frame(root)
-symboltable_frame.grid(row=0, column=2, columnspan=1, pady=10)
+# # Create a header frame
+# symboltable_frame = tk.Frame(root)
+# symboltable_frame.grid(row=0, column=2, columnspan=1, pady=10)
 
-# Create a header label
-symboltable_label = tk.Label(symboltable_frame, text="Symbol Table")
-symboltable_label.grid(row=0, column=2, columnspan=1, pady=10)
+# # Create a header label
+# symboltable_label = tk.Label(symboltable_frame, text="Symbol Table")
+# symboltable_label.grid(row=0, column=2, columnspan=1, pady=10)
 
 # Create an "Open File" button in the same line
-open_button = tk.Button(header_frame, text="Open File", command=open_file)
-open_button.grid(row=0, column=0, columnspan=1, pady=10)
+# open_button = tk.Button(header_frame, text="Open File", command=open_file)
+# open_button.grid(row=0, column=0, columnspan=1, pady=10)
 
 # Create a Text widget for displaying and editing the file content
 # Create three Text widgets in separate columns
 text_widgets = []
-for i in range(3):
+for i in range(2):
     if i == 0:
         text_widget = tk.Text(root, wrap="word", width=40, height=20)
         text_widget.grid(row=1, column=i, padx=10, pady=10)
@@ -111,11 +160,18 @@ for i in range(3):
         text_widgets.append(text_widget)
 
 # Create a "Save" button to save the edited content
-run_button = tk.Button(
-    root, text="Run", command=save_file)
-run_button.grid(row=2, column=0, columnspan=3, padx=10, pady=10)
+run_button = ctk.CTkButton(
+    root, text="ANALYZE", command=save_file)
+run_button.grid(row=2, column=0, columnspan=2, padx=10, pady=20)
+
+Desired_font = font.Font(
+    family = "Arial",  
+    size = 17, 
+    )
 
 # Run the Tkinter event loop
-root.bind("<Configure>", lambda event: update_button_width())
-update_button_width()
+# root.bind("<Configure>", lambda event: update_button_width())
+# update_button_width()
+src_label.configure(font=Desired_font)
+lexemes_label.configure(font=Desired_font)
 root.mainloop()
