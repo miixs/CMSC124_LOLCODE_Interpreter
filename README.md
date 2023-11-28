@@ -22,7 +22,6 @@ SYMBOL TABLE<br/>
 
 ## BUGS 
 - no symbol table yet
-- no error_handling, kita na ano invalid (bukod sa spelling mistake)
+- no error_handling, done: leading zeroes, undone: spelling mistake
 - understand logic mejo spagetthi
-- bugged [[TAB]] when editing in filedialog
 - edit GUI
