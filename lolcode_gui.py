@@ -1,7 +1,7 @@
 import os
 import tkinter as tk
 import customtkinter as ctk
-from tkinter import Menu, filedialog, font
+from tkinter import Menu, filedialog, font, scrolledtext
 from lexical_analyzer import Lexical_Analyzer
 
 file_path = ""
@@ -9,9 +9,9 @@ filename = ""
 
 ctk.set_default_color_theme("dark-blue")
 
-def update_button_width():
-    button_width = root.winfo_width() // 10  # Adjust the factor as needed
-    run_button.config(width=button_width)
+# def update_button_width():
+#     button_width = root.winfo_width() // 10  # Adjust the factor as needed
+#     run_button.config(width=button_width)
 
 
 def run_program(filename):
@@ -131,7 +131,7 @@ lexemes_frame = tk.Frame(root)
 lexemes_frame.grid(row=0, column=1, columnspan=1, pady=10)
 
 # Create a header label
-lexemes_label = tk.Label(lexemes_frame, text="Symbol Table")
+lexemes_label = tk.Label(lexemes_frame, text="Lexemes")
 lexemes_label.grid(row=0, column=1, columnspan=1, pady=10)
 
 # # Create a header frame
@@ -151,11 +151,11 @@ lexemes_label.grid(row=0, column=1, columnspan=1, pady=10)
 text_widgets = []
 for i in range(2):
     if i == 0:
-        text_widget = tk.Text(root, wrap="word", width=40, height=20)
+        text_widget = scrolledtext.ScrolledText(root, wrap="word", width=40, height=20)
         text_widget.grid(row=1, column=i, padx=10, pady=10)
         text_widgets.append(text_widget)
     else:
-        text_widget = tk.Text(root, wrap="word", width=40, height=20)
+        text_widget = scrolledtext.ScrolledText(root, wrap="word", width=40, height=20)
         text_widget.grid(row=1, column=i, padx=10, pady=10)
         text_widgets.append(text_widget)
 
