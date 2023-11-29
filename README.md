@@ -20,14 +20,12 @@ SYMBOL TABLE<br/>
 |<br/>
 --- di ko pa alam ano laman, basta name of variable and value<br/>
 
-Yani
---- chineck ko yung PDF ni maam sa Lexical Analysis, yung 'lexemes' na lumalabas fits the bill naman yata?
-
 ## BUGS 
 - no symbol table yet
 - no error_handling, done: leading zeroes, undone: spelling mistake
 - understand logic mejo spagetthi
 - edit GUI
+- Lexemes: text widget irregular display when identifying long values, case: "a really really really really long string"
 
 ## FIXES
 - GUI edited with customTkinter (install with: pip install customtkinter, pip install customtkinter --upgrade)
