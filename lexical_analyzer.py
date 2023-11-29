@@ -115,11 +115,11 @@ class Lexical_Analyzer:
             classification = match.lastgroup
             if classification == 'Newline':
                 line_count += 1
-            token = match.group(classification)
-            print("token:" + match.group(classification))
+            token = match.group()
+            print("token:" + match.group())
             self.tokens.append((token, classification, line_count))
         print("\n\n\n\n\n\n")
-        self.handle_spelling_error(RE_keywords)
+        # self.handle_spelling_error(RE_keywords)
 
     def handle_spelling_error(self, RE_keywords):
         print("========POTENTIAL ERRORS=======")
