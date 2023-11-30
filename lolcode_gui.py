@@ -1,22 +1,20 @@
 import os
 import tkinter as tk
-import customtkinter as ctk
 from tkinter import Menu, filedialog, font, scrolledtext
 from lexical_analyzer import Lexical_Analyzer
 
 file_path = ""
 filename = ""
 
-ctk.set_default_color_theme("dark-blue")
 
 def show_errors(token, type, line):
     gui_output.insert(
         tk.END, f"\t{type} token in line: {line}\n\t   --> {token}\n")
 
 
-# def update_button_width():
-#     button_width = root.winfo_width() // 10  # Adjust the factor as needed
-#     run_button.config(width=button_width)
+def update_button_width():
+    button_width = root.winfo_width() // 10  # Adjust the factor as needed
+    run_button.config(width=button_width)
 
 
 def run_program(filename):
@@ -60,9 +58,13 @@ def show_lexemes(lexemes):
     for token in lexemes.tokens:
         if (token[1] == 'Newline') | (token[1] == 'Whitespace'):
             continue
-        classification = token[1].replace("_", " ")
-        print_token = "{:<15} {:<25}".format(
-            token[0], classification)
+        if (token[1] == 'Comment'):
+            lexeme = token[0].replace("\n", " ")
+        else:
+            lexeme = token[0]
+        classification = '-' + token[1].replace("_", " ") + '-'
+        print_token = "{:<15} {:<25} \n".format(
+            lexeme, classification)
         text_widgets[1].insert(tk.END, print_token)
 
 
@@ -180,9 +182,9 @@ for i in range(2):
         text_widgets.append(text_widget)
 
 # Create a "Save" button to save the edited content
-run_button = ctk.CTkButton(
+run_button = tk.Button(
     root, text="ANALYZE", command=save_file)
-run_button.grid(row=2, column=0, columnspan=2, padx=10, pady=20)
+run_button.grid(row=2, column=0, columnspan=2, padx=10, pady=10)
 
 Desired_font = font.Font(
     family = "Arial",  
@@ -190,13 +192,13 @@ Desired_font = font.Font(
     )
 
 # output field
-gui_output = tk.Text(root, wrap='word', width=120, height=10)
-gui_output.grid(row=3, columnspan=3, padx=10, pady=10)
+gui_output = tk.Text(root, wrap='word', width=87, height=10)
+gui_output.grid(row=3, columnspan=3, padx=10, pady=20)
 
 # Run the Tkinter event loop
-# root.bind("<Configure>", lambda event: update_button_width())
-# update_button_width()
+root.bind("<Configure>", lambda event: update_button_width())
+update_button_width()
 src_label.configure(font=Desired_font)
 lexemes_label.configure(font=Desired_font)
-text_widgets[1].config()
+text_widgets
 root.mainloop()

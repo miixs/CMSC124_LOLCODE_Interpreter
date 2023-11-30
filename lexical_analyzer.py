@@ -7,6 +7,7 @@ class Lexical_Analyzer:
         self.scan_code(filename)
         print(self.lolcode)
         self.tokenize()
+        self.remove_comments()
         self.display_tokens()
         self.save_tokens()
 
@@ -38,10 +39,20 @@ class Lexical_Analyzer:
     def scan_code(self, filename):
         self.read_program(filename)
         self.remove_indents()
-        self.remove_comments()
+        # self.remove_comments()
 
     def tokenize(self):
         line_count = 1
+        comment_lines = 0
+        
+        # Determine how many code lines the block comment takes up
+        # Rationale: to output accurate error messages, ie. which line
+        RE_comments = re.findall(r'\n\s*OBTW[\s\S]*TLDR\n', self.lolcode)
+        for comment in RE_comments:
+            cLines = re.compile(r"\n")
+            matches = cLines.finditer(comment)
+            for match in matches:
+                comment_lines+= 1
 
         # regex
         RE_keywords = [
@@ -86,7 +97,9 @@ class Lexical_Analyzer:
             (r'-?[1-9]*0?\.[0-9]+', 'Numbar_Literal'),
             (r'-?0|[1-9]+[0-9]*', 'Numbr_Literal'),
             (r'\'.*\'|".*"', 'Yarn_Literal'),
-            (r'[a-zA-Z][a-zA-Z0-9\_]*', 'Identifier')
+            (r'(?<!O)BTW.*', 'Inline_Comment'),
+            (r'^\s*OBTW[\s\S]*TLDR\s*$', 'Block_Comment'),
+            (r'[a-zA-Z][a-zA-Z0-9\_]*', 'Identifier'),
         ]
 
         RE_error_handling = [
@@ -115,6 +128,8 @@ class Lexical_Analyzer:
             classification = match.lastgroup
             if classification == 'Newline':
                 line_count += 1
+            if classification == 'Block_Comment':
+                line_count = line_count + comment_lines - 1 # remove newline appended by above operation
             token = match.group(classification)
             print("token:" + match.group(classification))
             self.tokens.append((token, classification, line_count))

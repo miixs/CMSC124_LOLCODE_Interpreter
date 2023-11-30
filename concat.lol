@@ -5,7 +5,22 @@ HAI
         I HAS A concat ITZ SMOOSH str AN str2
     BUHBYE
 
-    VISIBLE concat
-    BTW IM CONFUSED
+    VISIBLE concat BTW its a comment
+
+              OBTW when
+this
+    is
+    a
+    Multiline
+    Comment
+    Lets
+    see
+    how
+    long
+    i
+    can
+    extend
+    this
+ TLDR
 
 KTHXBYE
