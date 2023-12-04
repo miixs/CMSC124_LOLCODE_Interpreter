@@ -25,3 +25,8 @@ SYMBOL TABLE<br/>
 - no error_handling, done: leading zeroes, undone: spelling mistake
 - understand logic mejo spagetthi
 - edit GUI
+- Lexemes: text widget irregular display when identifying long values, case: "a really really really really long string"
+
+## FIXES
+- GUI edited with customTkinter (install with: pip install customtkinter, pip install customtkinter --upgrade)
+![Image of Edited GUI](https://i.imgur.com/pJnujks.png)
