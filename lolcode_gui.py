@@ -1,15 +1,22 @@
 import os
+import copy
 import tkinter as tk
 from tkinter import filedialog
 from lexical_analyzer import Lexical_Analyzer
+from sa import parse
 
 file_path = ""
 filename = ""
 
 
-def show_errors(token, type, line):
+def show_errors_lexeme(token, type, line):
     gui_output.insert(
         tk.END, f"\t{type} token in line: {line}\n\t   --> {token}\n")
+
+
+def show_errors_syntax(token):
+    gui_output.insert(
+        tk.END, f"\tError in line: {token[2]}\n\t   --> {token[0]}\n")
 
 
 def update_button_width():
@@ -19,9 +26,15 @@ def update_button_width():
 
 def run_program(filename):
     lexemes = Lexical_Analyzer(filename)
-    if (handle_errors(lexemes)):
+    if (handle_errors_lexeme(lexemes)):
         return -1
-    show_lexemes(lexemes)
+    # syntax = Syntax_Analyzer(lexemes)
+    isParsed = parse(copy.deepcopy(lexemes))
+    print("isparsed:", isParsed)
+    if isParsed == 'END':
+        show_lexemes(lexemes)
+    else:
+        handle_errors_syntax(isParsed)
 
 
 def open_file():
@@ -63,7 +76,7 @@ def show_lexemes(lexemes):
         text_widgets[1].insert(tk.END, print_token)
 
 
-def handle_errors(lexemes):
+def handle_errors_lexeme(lexemes):
     has_errors = 0
     gui_output.delete(1.0, tk.END)
     if ('Invalid' in [b for (a, b, c) in lexemes.tokens]):
@@ -72,9 +85,18 @@ def handle_errors(lexemes):
         gui_output.insert(tk.END, "Error in interpreting token\n")
         gui_output.insert(tk.END, "Tracing error...\n")
         gui_output.insert(tk.END, f'File "{file_path}"\n')
-        [show_errors(a, b, c)
+        [show_errors_lexeme(a, b, c)
          for (a, b, c) in lexemes.tokens if b == "Invalid"]
     return has_errors
+
+
+def handle_errors_syntax(token):
+    gui_output.delete(1.0, tk.END)
+    text_widgets[1].delete(1.0, tk.END)
+    gui_output.insert(tk.END, "Error in interpreting token\n")
+    gui_output.insert(tk.END, "Tracing error...\n")
+    gui_output.insert(tk.END, f'File "{file_path}"\n')
+    show_errors_syntax(token)
 
 
 # main window

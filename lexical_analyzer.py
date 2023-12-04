@@ -109,17 +109,18 @@ class Lexical_Analyzer:
         regex = re.compile(all_patterns, re.MULTILINE)
 
         matches = regex.finditer(self.lolcode)
-        print("SHOWING MATCHES\n\n\n\n\n\n")
+
         for match in matches:
-            print(match)
             classification = match.lastgroup
             if classification == 'Newline':
                 line_count += 1
+                continue
+            elif classification == 'Whitespace':
+                continue
             token = match.group(classification)
             print("token:" + match.group(classification))
             self.tokens.append((token, classification, line_count))
-        print("\n\n\n\n\n\n")
-        self.handle_spelling_error(RE_keywords)
+        # self.handle_spelling_error(RE_keywords)
 
     def handle_spelling_error(self, RE_keywords):
         print("========POTENTIAL ERRORS=======")
@@ -144,9 +145,9 @@ class Lexical_Analyzer:
     def display_tokens(self):
         print("\n\n\n\n======= SHOWING LEXEMES =======")
         for token in self.tokens:
-            if (token[1] == 'Whitespace'):
-                # if (token[1] == 'Newline') | (token[1] == 'Whitespace'):
-                continue
+            # if (token[1] == 'Whitespace'):
+            # if (token[1] == 'Newline') | (token[1] == 'Whitespace'):
+            #     continue
             classification = token[1].replace("_", " ")
             print("{:<15} {:<25} line: {:<10}".format(
                 token[0], classification, token[2]))
@@ -154,9 +155,8 @@ class Lexical_Analyzer:
     def save_tokens(self):
         with open("lexemes.txt", "w") as file:
             for token in self.tokens:
-                # if (token[1] == 'Whitespace'):
-                if (token[1] == 'Newline') | (token[1] == 'Whitespace'):
-                    continue
+                # if (token[1] == 'Whitespace') or (token[1] == 'Newline'):
+                #     continue
                 file.write(f'{token}\n')
 
     def compare_strings(self, str1, str2):
