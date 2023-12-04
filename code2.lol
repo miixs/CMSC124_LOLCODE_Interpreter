@@ -9,3 +9,21 @@ KTHXBYE I HAZ A var ITZ 50
 HELLO2 	ASD
 	BTW THIS IS A COMMENT
 AYO WTF
+<<<<<<< HEAD
+=======
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+>>>>>>> main

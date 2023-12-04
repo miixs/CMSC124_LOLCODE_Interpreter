@@ -1,7 +1,7 @@
 import os
 import copy
 import tkinter as tk
-from tkinter import filedialog
+from tkinter import Menu, filedialog, font, scrolledtext
 from lexical_analyzer import Lexical_Analyzer
 from sa import parse
 
@@ -26,6 +26,7 @@ def update_button_width():
 
 def run_program(filename):
     lexemes = Lexical_Analyzer(filename)
+    lexemes.save_tokens()
     if (handle_errors_lexeme(lexemes)):
         return -1
     # syntax = Syntax_Analyzer(lexemes)
@@ -50,6 +51,8 @@ def open_file():
 
             content = file.read()
             text_widgets[0].delete(1.0, tk.END)
+            # removes currently open lexemes from GUI
+            text_widgets[1].delete(1.0, tk.END)
             text_widgets[0].insert(tk.END, content)
             code_label.config(text=filename)
             root.title(f"LOL CODE Interpreter - {fp}")
@@ -70,10 +73,24 @@ def show_lexemes(lexemes):
     for token in lexemes.tokens:
         if (token[1] == 'Newline') | (token[1] == 'Whitespace'):
             continue
-        classification = token[1].replace("_", " ")
-        print_token = "{:<15} {:<25}".format(
-            token[0], classification)
+        if (token[1] == 'Comment'):
+            lexeme = token[0].replace("\n", " ")
+        else:
+            lexeme = token[0]
+        classification = '-' + token[1].replace("_", " ") + '-'
+        print_token = "{:<15} {:<25} \n".format(
+            lexeme, classification)
         text_widgets[1].insert(tk.END, print_token)
+    remove_comments(lexemes)
+
+
+def remove_comments(lexemes):
+    removed_comments = [
+        token for token in lexemes.tokens if (token[1] != 'Block_Comment')]
+    removed_comments = [
+        token for token in removed_comments if (token[1] != 'Inline_Comment')]
+    print("removed cmomments:", removed_comments)
+    lexemes.tokens = removed_comments
 
 
 def handle_errors_lexeme(lexemes):
@@ -110,42 +127,114 @@ code_label = tk.Label(code_frame, text=filename)
 code_label.grid(row=0, column=0, columnspan=1, pady=10)
 open_button = tk.Button(code_frame, text="Open File", command=open_file)
 open_button.grid(row=0, column=0, columnspan=1, pady=10)
+# IMPLEMENT ^
 
 # lexemes window
+# create a menubar
+menubar = Menu(root)
+root.config(menu=menubar)
+
+# create the file_menu
+file_menu = Menu(
+    menubar,
+    tearoff=0
+)
+
+# add menu items to the File menu
+file_menu.add_command(label='Open', command=open_file)
+
+# add Exit menu item
+file_menu.add_command(
+    label='Exit',
+    command=root.destroy
+)
+
+# add the File menu to the menubar
+menubar.add_cascade(
+    label="File",
+    menu=file_menu
+)
+
+# create the Help menu
+help_menu = Menu(
+    menubar,
+    tearoff=0
+)
+
+help_menu.add_command(label='About...')
+
+# add the Help menu to the menubar
+menubar.add_cascade(
+    label="Help",
+    menu=help_menu
+)
+
+# Create a header frame
+header_frame = tk.Frame(root)
+header_frame.grid(row=0, column=0, columnspan=1, pady=10)
+
+# Create a header label
+header_label = tk.Label(header_frame, text=filename)
+header_label.grid(row=0, column=0, columnspan=1, pady=10)
+
+# Create a header frame
+src_frame = tk.Frame(root)
+src_frame.grid(row=0, column=0, columnspan=1, pady=10)
+
+# Create a header label
+src_label = tk.Label(src_frame, text="Source Code")
+src_label.grid(row=0, column=0, columnspan=1, pady=10)
+
+# Create a header frame
 lexemes_frame = tk.Frame(root)
 lexemes_frame.grid(row=0, column=1, columnspan=1, pady=10)
 lexemes_label = tk.Label(lexemes_frame, text="Lexemes")
 lexemes_label.grid(row=0, column=1, columnspan=1, pady=10)
 
-# symbol table window
-symboltable_frame = tk.Frame(root)
-symboltable_frame.grid(row=0, column=2, columnspan=1, pady=10)
-symboltable_label = tk.Label(symboltable_frame, text="Symbol Table")
-symboltable_label.grid(row=0, column=2, columnspan=1, pady=10)
+# # Create a header frame
+# symboltable_frame = tk.Frame(root)
+# symboltable_frame.grid(row=0, column=2, columnspan=1, pady=10)
 
+# # Create a header label
+# symboltable_label = tk.Label(symboltable_frame, text="Symbol Table")
+# symboltable_label.grid(row=0, column=2, columnspan=1, pady=10)
+
+# Create an "Open File" button in the same line
+# open_button = tk.Button(header_frame, text="Open File", command=open_file)
+# open_button.grid(row=0, column=0, columnspan=1, pady=10)
 
 # three text fields in one row
 text_widgets = []
-for i in range(3):
+for i in range(2):
     if i == 0:
-        text_widget = tk.Text(root, wrap="word", width=40, height=20)
+        text_widget = scrolledtext.ScrolledText(
+            root, wrap="word", width=40, height=20)
         text_widget.grid(row=1, column=i, padx=10, pady=10)
         text_widgets.append(text_widget)
     else:
-        text_widget = tk.Text(root, wrap="word", width=40, height=20)
+        text_widget = scrolledtext.ScrolledText(
+            root, wrap="word", width=40, height=20)
         text_widget.grid(row=1, column=i, padx=10, pady=10)
         text_widgets.append(text_widget)
 
-# run button
+# Create a "Save" button to save the edited content
 run_button = tk.Button(
-    root, text="Run", command=save_file)
-run_button.grid(row=2, column=0, columnspan=3, padx=10, pady=10)
+    root, text="ANALYZE", command=save_file)
+run_button.grid(row=2, column=0, columnspan=2, padx=10, pady=10)
+
+Desired_font = font.Font(
+    family="Arial",
+    size=17,
+)
 
 # output field
-gui_output = tk.Text(root, wrap='word', width=120, height=10)
-gui_output.grid(row=3, columnspan=3, padx=10, pady=10)
+gui_output = tk.Text(root, wrap='word', width=87, height=10)
+gui_output.grid(row=3, columnspan=3, padx=10, pady=20)
 
 # Run the Tkinter event loop
 root.bind("<Configure>", lambda event: update_button_width())
 update_button_width()
+src_label.configure(font=Desired_font)
+lexemes_label.configure(font=Desired_font)
+text_widgets
 root.mainloop()
