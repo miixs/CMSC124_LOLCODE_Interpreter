@@ -22,6 +22,8 @@ def run_program(filename):
     if (handle_errors(lexemes)):
         return -1
     show_lexemes(lexemes)
+    lexemes.save_tokens()
+    print(lexemes.tokens)
 
 
 def open_file():
@@ -37,7 +39,8 @@ def open_file():
 
             content = file.read()
             text_widgets[0].delete(1.0, tk.END)
-            text_widgets[1].delete(1.0, tk.END) # removes currently open lexemes from GUI
+            # removes currently open lexemes from GUI
+            text_widgets[1].delete(1.0, tk.END)
             text_widgets[0].insert(tk.END, content)
             code_label.config(text=filename)
             root.title(f"LOL CODE Interpreter - {fp}")
@@ -66,6 +69,16 @@ def show_lexemes(lexemes):
         print_token = "{:<15} {:<25} \n".format(
             lexeme, classification)
         text_widgets[1].insert(tk.END, print_token)
+    remove_comments(lexemes)
+
+
+def remove_comments(lexemes):
+    removed_comments = [
+        token for token in lexemes.tokens if (token[1] != 'Block_Comment')]
+    removed_comments = [
+        token for token in removed_comments if (token[1] != 'Inline_Comment')]
+    print("removed cmomments:", removed_comments)
+    lexemes.tokens = removed_comments
 
 
 def handle_errors(lexemes):
@@ -93,7 +106,7 @@ code_label = tk.Label(code_frame, text=filename)
 code_label.grid(row=0, column=0, columnspan=1, pady=10)
 open_button = tk.Button(code_frame, text="Open File", command=open_file)
 open_button.grid(row=0, column=0, columnspan=1, pady=10)
-####################### IMPLEMENT ^
+# IMPLEMENT ^
 
 # lexemes window
 # create a menubar
@@ -173,11 +186,13 @@ lexemes_label.grid(row=0, column=1, columnspan=1, pady=10)
 text_widgets = []
 for i in range(2):
     if i == 0:
-        text_widget = scrolledtext.ScrolledText(root, wrap="word", width=40, height=20)
+        text_widget = scrolledtext.ScrolledText(
+            root, wrap="word", width=40, height=20)
         text_widget.grid(row=1, column=i, padx=10, pady=10)
         text_widgets.append(text_widget)
     else:
-        text_widget = scrolledtext.ScrolledText(root, wrap="word", width=40, height=20)
+        text_widget = scrolledtext.ScrolledText(
+            root, wrap="word", width=40, height=20)
         text_widget.grid(row=1, column=i, padx=10, pady=10)
         text_widgets.append(text_widget)
 
@@ -187,9 +202,9 @@ run_button = tk.Button(
 run_button.grid(row=2, column=0, columnspan=2, padx=10, pady=10)
 
 Desired_font = font.Font(
-    family = "Arial",  
-    size = 17, 
-    )
+    family="Arial",
+    size=17,
+)
 
 # output field
 gui_output = tk.Text(root, wrap='word', width=87, height=10)

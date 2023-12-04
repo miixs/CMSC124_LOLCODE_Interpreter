@@ -7,9 +7,7 @@ class Lexical_Analyzer:
         self.scan_code(filename)
         print(self.lolcode)
         self.tokenize()
-        self.remove_comments()
         self.display_tokens()
-        self.save_tokens()
 
     def read_program(self, filename):
         f = open(filename, "r")
@@ -44,7 +42,7 @@ class Lexical_Analyzer:
     def tokenize(self):
         line_count = 1
         comment_lines = 0
-        
+
         # Determine how many code lines the block comment takes up
         # Rationale: to output accurate error messages, ie. which line
         RE_comments = re.findall(r'\n\s*OBTW[\s\S]*TLDR\n', self.lolcode)
@@ -52,7 +50,7 @@ class Lexical_Analyzer:
             cLines = re.compile(r"\n")
             matches = cLines.finditer(comment)
             for match in matches:
-                comment_lines+= 1
+                comment_lines += 1
 
         # regex
         RE_keywords = [
@@ -122,19 +120,23 @@ class Lexical_Analyzer:
         regex = re.compile(all_patterns, re.MULTILINE)
 
         matches = regex.finditer(self.lolcode)
-        print("SHOWING MATCHES\n\n\n\n\n\n")
+        # print("SHOWING MATCHES\n\n\n\n\n\n")
         for match in matches:
-            print(match)
+            # print(match)
             classification = match.lastgroup
+            if classification == 'Whitespace':
+                continue
             if classification == 'Newline':
                 line_count += 1
+                continue
             if classification == 'Block_Comment':
-                line_count = line_count + comment_lines - 1 # remove newline appended by above operation
+                # remove newline appended by above operation
+                line_count = line_count + comment_lines - 1
             token = match.group(classification)
-            print("token:" + match.group(classification))
+            # print("token:" + match.group(classification))
             self.tokens.append((token, classification, line_count))
-        print("\n\n\n\n\n\n")
-        self.handle_spelling_error(RE_keywords)
+        # print("\n\n\n\n\n\n")
+        # self.handle_spelling_error(RE_keywords)
 
     def handle_spelling_error(self, RE_keywords):
         print("========POTENTIAL ERRORS=======")
