@@ -10,12 +10,3 @@ HAI
     VISIBLE temp BTW hi
 
 KTHXBYE
-
-
-
-
-
-
-
-
-

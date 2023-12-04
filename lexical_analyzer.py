@@ -15,21 +15,12 @@ class Lexical_Analyzer:
         f.close()
 
     def remove_comments(self):
-        removed_comments = re.sub(r"\s+BTW .*\n", "\n\n", self.lolcode)
-        multiline_comments = re.findall(
-            r"\n\s*OBTW[\s\S]*TLDR\n", removed_comments)
-        print("MULTILINE COMMENTS: ", multiline_comments)
-        for multiline_comment in multiline_comments:
-            RE_newline = re.compile(r"\n")
-            matches = RE_newline.finditer(multiline_comment)
-            newlines_to_replace = r"\n"
-            for match in matches:
-                newlines_to_replace += r"\n"
-
-            removed_comments = re.sub(
-                multiline_comment, newlines_to_replace, removed_comments)
-
-        self.lolcode = removed_comments
+        removed_comments = [
+            token for token in self.tokens if (token[1] != 'Block_Comment')]
+        removed_comments = [
+            token for token in removed_comments if (token[1] != 'Inline_Comment')]
+        print("removed cmomments:", removed_comments)
+        self.tokens = removed_comments
 
     def remove_indents(self):
         self.lolcode = re.sub(r"[\r\n][^\r\n][\t\s]+", r"\n", self.lolcode)

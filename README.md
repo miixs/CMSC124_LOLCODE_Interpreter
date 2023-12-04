@@ -26,6 +26,7 @@ SYMBOL TABLE<br/>
 - understand logic mejo spagetthi
 - edit GUI
 - Lexemes: text widget irregular display when identifying long values, case: "a really really really really long string"
+- Syntax: false positive when code is incomplete | working naman pag may spelling error or excess <br/> example "I HAS A ITZ is accepted (missing identifier)"
 
 ## FIXES
 - GUI edited with customTkinter (install with: pip install customtkinter, pip install customtkinter --upgrade)

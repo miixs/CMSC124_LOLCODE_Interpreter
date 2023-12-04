@@ -3,7 +3,7 @@ import copy
 import tkinter as tk
 from tkinter import Menu, filedialog, font, scrolledtext
 from lexical_analyzer import Lexical_Analyzer
-from sa import parse
+from syntax_analyzer import parse
 
 file_path = ""
 filename = ""
@@ -27,11 +27,12 @@ def update_button_width():
 def run_program(filename):
     lexemes = Lexical_Analyzer(filename)
     lexemes.save_tokens()
+    lexemes.remove_comments()
     if (handle_errors_lexeme(lexemes)):
         return -1
-    # syntax = Syntax_Analyzer(lexemes)
+
+    # will only show lexemes if syntax is correct
     isParsed = parse(copy.deepcopy(lexemes))
-    print("isparsed:", isParsed)
     if isParsed == 'END':
         show_lexemes(lexemes)
     else:
@@ -81,16 +82,6 @@ def show_lexemes(lexemes):
         print_token = "{:<15} {:<25} \n".format(
             lexeme, classification)
         text_widgets[1].insert(tk.END, print_token)
-    remove_comments(lexemes)
-
-
-def remove_comments(lexemes):
-    removed_comments = [
-        token for token in lexemes.tokens if (token[1] != 'Block_Comment')]
-    removed_comments = [
-        token for token in removed_comments if (token[1] != 'Inline_Comment')]
-    print("removed cmomments:", removed_comments)
-    lexemes.tokens = removed_comments
 
 
 def handle_errors_lexeme(lexemes):

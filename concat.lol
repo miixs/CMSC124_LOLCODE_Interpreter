@@ -24,7 +24,3 @@ this
  TLDR
 
 KTHXBYE
-
-
-
-
