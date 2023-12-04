@@ -1,6 +1,8 @@
 tokens = []
 look_ahead = ()
 
+# ====================================== READING TOKENS ====================================
+
 
 def ReadTokens(lexemes):
     global tokens
@@ -8,19 +10,7 @@ def ReadTokens(lexemes):
     tokens.append('END')
 
 
-def parse(lexemes):
-    ReadTokens(lexemes)
-    global look_ahead
-    look_ahead = tokens.pop(0)
-    # print(f'lookahead is here: {look_ahead}')
-    if look_ahead[0] == 'HAI':
-        matcht('HAI')
-        codeblock()
-        matcht('KTHXBYE')
-
-    return look_ahead
-
-
+# ====================================== MATCH FUNCITONS FOR LEXEMES ====================================
 def matcht(keyword):
     global look_ahead
     print(f'lookahead is here: {look_ahead}')
@@ -41,6 +31,7 @@ def matchc(classification):
         print("ERROR!")
 
 
+# ====================================== FUNCITONS FOR ABSTRACTIONS ====================================
 def codeblock():
     datasection()
     # codesection()
@@ -66,4 +57,16 @@ def var_declare():
         return
 
 
-# def argument():
+# ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================
+
+def parse(lexemes):
+    ReadTokens(lexemes)
+    global look_ahead
+    look_ahead = tokens.pop(0)
+    # print(f'lookahead is here: {look_ahead}')
+    if look_ahead[0] == 'HAI':
+        matcht('HAI')
+        codeblock()
+        matcht('KTHXBYE')
+
+    return look_ahead
