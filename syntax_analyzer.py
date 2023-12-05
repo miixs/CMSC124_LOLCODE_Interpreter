@@ -57,6 +57,84 @@ def var_declare():
     elif look_ahead[0] == 'BUHBYE':
         return
 
+def print():
+    if look_ahead[0] == 'VISIBLE':
+        matchc('VISIBLE')
+        # print_arg()
+
+# def print_arg():
+
+# def argument():
+
+def input():
+    if look_ahead[0] == 'GIMMEH':
+        matchc('GIMMEH')
+        matchc('Identifier')
+
+def if_then():
+    if look_ahead[0] == 'O RLY?':
+        matchc('O RLY?')
+        matchc('YA RLY')
+        # codesection()
+        matchc('NO WAI')
+        # codsection()
+        matchc('OIC')
+
+def switch_case():
+    if look_ahead[0] == 'WTF?':
+        matchc('WTF?')
+        omg_block()
+        matchc('OMGWTF')
+        # codsection()
+        matchc('OIC')
+
+def omg_block():
+    if look_ahead[0] == 'OMG':
+        matchc('OMG')
+        matchc('Yarn_Literal')
+        # codesection()
+        omg_block()
+
+def loop():
+    if look_ahead[0] == 'IM IN YR':
+        matchc('IM IN YR')
+        matchc('Identifier')
+        operation()
+        if look_ahead[0] == 'YR':
+            matchc('YR')
+            matchc('Identifier')
+            condition()
+            # expr()
+            codeblock()
+            matchc('IM OUTTA YR')
+        matchc('Identifier')
+
+
+def operation():
+    if look_ahead[0] == 'UPPIN':
+        matchc('UPPIN')
+
+    elif look_ahead[0] == 'NERFIN':
+        matchc('NERFIN')
+
+def condition():
+    if look_ahead[0] == 'TIL':
+        matchc('TIL')
+
+    elif look_ahead[0] == 'WILE':
+        matchc('WILE')
+
+def function_call():
+    if look_ahead[0] == 'I IZ':
+        matchc('I IZ')
+        # func()
+        # func_args()
+        matchc('MKAY')
+
+# def func_args():
+    # codesection()
+
+    
 
 # ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================
 
