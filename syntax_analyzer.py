@@ -19,8 +19,8 @@ def matcht(keyword):
         print(f"{keyword} found")
         return True
     else:
-        print("ERROR!")
-        return False
+        # print("ERROR!")
+        raise StopExecution(keyword)
 
 
 def matchc(classification):
@@ -31,8 +31,7 @@ def matchc(classification):
         look_ahead = tokens.pop(0)
         return True
     else:
-        print("ERROR!")
-        return False
+        raise StopExecution(classification)
 
 
 # ====================================== FUNCITONS FOR ABSTRACTIONS ====================================
@@ -65,13 +64,15 @@ def codesection():
 
 def literal():
     if matchc('Yarn_Literal'):
-        return
+        return True
     elif matchc('Numbr_Literal'):
-        return
+        return True
     elif matchc('Numbar_Literal'):
-        return
+        return True
     elif matchc('Troof_Literal'):
-        return
+        return True
+    else:
+        return False
 
 
 def argument():
@@ -113,8 +114,16 @@ def parse(lexemes):
     look_ahead = tokens.pop(0)
     # print(f'lookahead is here: {look_ahead}')
     if look_ahead[0] == 'HAI':
-        matcht('HAI')
-        codeblock()
-        matcht('KTHXBYE')
+        try:
+            matcht('HAI')
+            codeblock()
+            matcht('KTHXBYE')
+        except StopExecution as error:
+            print("Error")
+            return look_ahead, error.value
 
-    return look_ahead
+
+class StopExecution(Exception):
+    def __init__(self, value):
+        self.value = value
+        super().__init__()

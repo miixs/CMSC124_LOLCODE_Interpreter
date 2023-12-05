@@ -3,13 +3,5 @@ HAI
 	I HAS A var1 ITZ 1
 	I HAS A var2 ITZ 2
     BUHBYE
+ANY OF var2 AN var3 MKAY
 KTHXBYE
-
-
-
-
-
-
-
-
-

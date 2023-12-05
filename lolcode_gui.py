@@ -16,7 +16,7 @@ def show_errors_lexeme(token, type, line):
 
 def show_errors_syntax(token):
     gui_output.insert(
-        tk.END, f"\tError in line: {token[2]}\n\t   --> {token[0]}\n")
+        tk.END, f"\tError in line: {token[0][2]}\n\t   --> {token[0][0]}\n\tMight be missing a/an {token[1]}")
 
 
 def update_button_width():
@@ -33,7 +33,8 @@ def run_program(filename):
 
     # will only show lexemes if syntax is correct
     isParsed = parse(copy.deepcopy(lexemes))
-    if isParsed == 'END':
+    print("isparsed:", isParsed)
+    if isParsed == None:
         show_lexemes(lexemes)
     else:
         handle_errors_syntax(isParsed)
