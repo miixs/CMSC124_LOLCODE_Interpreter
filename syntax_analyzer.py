@@ -17,10 +17,9 @@ def matcht(keyword):
     if look_ahead[0] == keyword:
         look_ahead = tokens.pop(0)
         print(f"{keyword} found")
-        return True
     else:
         # print("ERROR!")
-        raise StopExecution(keyword)
+        raise StopExecution(f'missing a/an {keyword}')
 
 
 def matchc(classification):
@@ -29,9 +28,8 @@ def matchc(classification):
     if look_ahead[1] == classification:
         print(f"{classification}: {look_ahead[0]} found")
         look_ahead = tokens.pop(0)
-        return True
     else:
-        raise StopExecution(classification)
+        raise StopExecution(f'missing a/an {classification}')
 
 
 # ====================================== FUNCITONS FOR ABSTRACTIONS ====================================
@@ -59,7 +57,25 @@ def var_declare():
 
 def codesection():
     # literal()
-    anyof()
+    while look_ahead[0] != 'KTHXBYE':
+        match look_ahead[1]:
+            case 'Input_Statement':
+                input()
+            case 'Print_Statement':
+                output()
+            case 'Multiple_Arity_Boolean':
+                multiple_arity_boolean()
+            case 'Concatenation':
+                concat()
+            case 'Start_Loop_Statement':
+                loop()
+            case 'Return':
+                break
+            case _:
+                raise StopExecution(f'an excess {look_ahead[0]}')
+            # case _:
+            #     raise StopExecution('an excess/unknown command')
+        codesection()
 
 
 def literal():
@@ -84,6 +100,8 @@ def multi_arity():
     if look_ahead[0] == 'AN':
         matcht('AN')
         multi_arity()
+    elif look_ahead[1] == 'Identifier':
+        raise StopExecution('missing an AN')
 
 
 def concat():
@@ -93,100 +111,113 @@ def concat():
 
 
 def allof():
-    if look_ahead[0] == 'ALL OF':
-        matcht('ALL OF')
-        multi_arity()
-        matcht('MKAY')
+    matcht('ALL OF')
+    multi_arity()
+    matcht('MKAY')
 
 
 def anyof():
-    if look_ahead[0] == 'ANY OF':
-        matcht('ANY OF')
-        multi_arity()
-        matcht('MKAY')
+    matcht('ANY OF')
+    multi_arity()
+    matcht('MKAY')
 
-def print():
+
+def multiple_arity_boolean():
+    if look_ahead[0] == 'ANY OF':
+        anyof()
+    elif look_ahead[0] == 'ALL OF':
+        allof()
+
+
+def output():
     if look_ahead[0] == 'VISIBLE':
-        matchc('VISIBLE')
+        matcht('VISIBLE')
         # print_arg()
 
 # def print_arg():
 
 # def argument():
 
+
 def input():
     if look_ahead[0] == 'GIMMEH':
-        matchc('GIMMEH')
+        matcht('GIMMEH')
         matchc('Identifier')
+
 
 def if_then():
     if look_ahead[0] == 'O RLY?':
-        matchc('O RLY?')
-        matchc('YA RLY')
+        matcht('O RLY?')
+        matcht('YA RLY')
         # codesection()
-        matchc('NO WAI')
+        matcht('NO WAI')
         # codsection()
-        matchc('OIC')
+        matcht('OIC')
+
 
 def switch_case():
     if look_ahead[0] == 'WTF?':
-        matchc('WTF?')
+        matcht('WTF?')
         omg_block()
-        matchc('OMGWTF')
+        matcht('OMGWTF')
         # codsection()
-        matchc('OIC')
+        matcht('OIC')
+
 
 def omg_block():
     if look_ahead[0] == 'OMG':
-        matchc('OMG')
+        matcht('OMG')
         matchc('Yarn_Literal')
         # codesection()
         omg_block()
 
+
 def loop():
     if look_ahead[0] == 'IM IN YR':
-        matchc('IM IN YR')
+        matcht('IM IN YR')
         matchc('Identifier')
         operation()
-        if look_ahead[0] == 'YR':
-            matchc('YR')
-            matchc('Identifier')
-            condition()
-            # expr()
-            codeblock()
-            matchc('IM OUTTA YR')
+        # if look_ahead[0] == 'YR':
+        matcht('YR')
+        matchc('Identifier')
+        condition()
+        # expr()
+        codesection()
+        matcht('IM OUTTA YR')
         matchc('Identifier')
 
 
 def operation():
     if look_ahead[0] == 'UPPIN':
-        matchc('UPPIN')
+        matcht('UPPIN')
 
     elif look_ahead[0] == 'NERFIN':
-        matchc('NERFIN')
+        matcht('NERFIN')
+
 
 def condition():
     if look_ahead[0] == 'TIL':
-        matchc('TIL')
+        matcht('TIL')
 
     elif look_ahead[0] == 'WILE':
-        matchc('WILE')
+        matcht('WILE')
+
 
 def function_call():
     if look_ahead[0] == 'I IZ':
-        matchc('I IZ')
+        matcht('I IZ')
         # func()
         # func_args()
-        matchc('MKAY')
+        matcht('MKAY')
 
 # def func_args():
     # codesection()
 
-    
 
 # ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================
 
 def parse(lexemes):
+    print("Hellooooo")
     ReadTokens(lexemes)
     global look_ahead
     look_ahead = tokens.pop(0)
@@ -197,7 +228,7 @@ def parse(lexemes):
             codeblock()
             matcht('KTHXBYE')
         except StopExecution as error:
-            print("Error")
+            # print("Error")
             return look_ahead, error.value
 
 

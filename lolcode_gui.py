@@ -16,7 +16,7 @@ def show_errors_lexeme(token, type, line):
 
 def show_errors_syntax(token):
     gui_output.insert(
-        tk.END, f"\tError in line: {token[0][2]}\n\t   --> {token[0][0]}\n\tMight be missing a/an {token[1]}")
+        tk.END, f"\tError in line: {token[0][2]}\n\t   --> {token[0][0]}\n\tMight be {token[1]}")
 
 
 def update_button_width():
