@@ -22,10 +22,10 @@ SYMBOL TABLE<br/>
 
 ## BUGS 
 - no symbol table yet
-- no error_handling, done: leading zeroes, undone: spelling mistake
 - understand logic mejo spagetthi
 - edit GUI
 - Lexemes: text widget irregular display when identifying long values, case: "a really really really really long string"
+- bugged ang ibang functions, see to it na working ang abstractions: you can freely use raise StopExecution(<insert error msg>) for error handling
 
 
 ## FIXES
