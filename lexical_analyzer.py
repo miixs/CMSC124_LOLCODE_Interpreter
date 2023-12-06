@@ -75,7 +75,7 @@ class Lexical_Analyzer:
         ]
 
         RE_non_keywords = [
-            (r'NOOB|NUMBR|NUMBAR|YAR|TROOF', 'Type_Literal'),
+            (r'NOOB|NUMBR|NUMBAR|YARN|TROOF', 'Type_Literal'),
             (r'WIN|FAIL', 'Troof_Literal'),
             (r'-?[1-9]*0?\.[0-9]+', 'Numbar_Literal'),
             (r'-?0|[1-9]+[0-9]*', 'Numbr_Literal'),

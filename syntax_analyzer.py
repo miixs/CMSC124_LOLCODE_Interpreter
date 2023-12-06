@@ -71,14 +71,14 @@ def func_codesection():
                 concat()
             case 'Start_Loop_Statement':
                 loop()
+            case 'Start_Switch_Case_Statement':
+                switch_case()
             case 'Typecast_Operation':
                 typecast()
             case 'Identifier':
                 assignment() # MIGHT BE BUGGY
             case 'Start_Function_Statement':
                 define_func()
-            case 'Return':
-                return_func()
             case 'Arithmetic_Operation':
                 arithmetic_op()
             case 'Boolean_Operation':
@@ -87,6 +87,10 @@ def func_codesection():
                 comparison_op()
             case 'Relational_Operation':
                 relational_op()
+            case 'Else_Block':
+                break
+            case 'End_If_Else_Statement':
+                break
             case 'Noob_Return':
                 return_noob()
             case _:
@@ -109,6 +113,8 @@ def codesection():
                 concat()
             case 'Start_Loop_Statement':
                 loop()
+            case 'Start_Switch_Case_Statement':
+                switch_case()
             case 'Typecast_Operation':
                 typecast()
             case 'Identifier':
@@ -207,47 +213,54 @@ def expr():
             relational_op()
         case _:
             raise StopExecution(f'missing an argument')
+        
 
 
 def arithmetic_op():
-    if look_ahead[1] == 'Arithmetic_Operation':
-        matcht(look_ahead[0])
-        argument()
-        matcht('AN')
-        argument()
+    matcht(look_ahead[0])
+    argument()
+    matcht('AN')
+    argument()
+    if look_ahead[0] == 'O RLY?':
+        if_then()
 
 def boolean_op():
-    if look_ahead[1] == 'Boolean_Operation':
-        if look_ahead[0] == 'NOT':
-            matcht('NOT')
-            argument()
-        else:
-            matcht(look_ahead[0])
-            argument()
-            matcht('AN')
-            argument()
+    if look_ahead[0] == 'NOT':
+        matcht('NOT')
+        argument()
+    else:
+        matcht(look_ahead[0])
+        argument()
+        matcht('AN')
+        argument()
+    if look_ahead[0] == 'O RLY?':
+        if_then()
 
 def comparison_op():
-    if look_ahead[1] == 'Comparison_Operation':
-        matcht(look_ahead[0])
-        argument()
-        matcht('AN')
-        argument()
+    matcht(look_ahead[0])
+    argument()
+    matcht('AN')
+    argument()
+
+    if look_ahead[0] == 'O RLY?':
+        if_then()
 
 def relational_op():
-    if look_ahead[1] == 'Relational_Operation':
-        matcht(look_ahead[0])
-        argument()
-        matcht('AN')
-        if look_ahead[0] == 'BIGGR OF':
-            matcht('BIGGR OF')
-        elif look_ahead[0] == 'SMALLR OF':
-            matcht('SMALLR OF')
-        else:
-            raise StopExecution('missing BIGGR/SMALLR OF')
-        argument()
-        matcht('AN')
-        argument()
+    matcht(look_ahead[0])
+    argument()
+    matcht('AN')
+    if look_ahead[0] == 'BIGGR OF':
+        matcht('BIGGR OF')
+    elif look_ahead[0] == 'SMALLR OF':
+        matcht('SMALLR OF')
+    else:
+        raise StopExecution('missing BIGGR/SMALLR OF')
+    argument()
+    matcht('AN')
+    argument()
+
+    if look_ahead[0] == 'O RLY?':
+        if_then()
 
 def multi_arity():
     argument()
@@ -311,12 +324,15 @@ def define_func():
         matchc('Identifier')
         multiple_arity_args()
         func_codeblock()
-        matcht('IF U SAY SO')
+        if look_ahead[0] == 'IF U SAY SO':
+            matcht('IF U SAY SO')
+        else:
+            raise StopExecution(f'an excess {look_ahead[0]}')
 
 
 def return_func():
     matcht('FOUND YR')
-    # expr()
+    argument()
 
 
 def return_noob():
@@ -334,7 +350,8 @@ def if_then():
         matcht('O RLY?')
         matcht('YA RLY')
         func_codesection()
-        mebbe_block()
+        if look_ahead[0] == 'MEBBE':
+            mebbe_block()
         matcht('NO WAI')
         func_codesection()
         matcht('OIC')
@@ -343,8 +360,9 @@ def if_then():
 def mebbe_block():
     if look_ahead[0] == 'MEBBE':
         matcht('MEBBE')
-        # expr()
+        expr()
         func_codesection()
+        mebbe_block()
 
 
 def switch_case():
@@ -372,7 +390,7 @@ def loop():
         matcht('YR')
         matchc('Identifier')
         condition()
-        # expr()
+        expr()
         func_codesection()
         matcht('IM OUTTA YR')
         matchc('Identifier')
