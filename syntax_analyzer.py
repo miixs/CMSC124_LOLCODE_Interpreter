@@ -79,6 +79,14 @@ def func_codesection():
                 define_func()
             case 'Return':
                 return_func()
+            case 'Arithmetic_Operation':
+                arithmetic_op()
+            case 'Boolean_Operation':
+                boolean_op()
+            case 'Comparison_Operation':
+                comparison_op()
+            case 'Relational_Operation':
+                relational_op()
             case 'Noob_Return':
                 return_noob()
             case _:
