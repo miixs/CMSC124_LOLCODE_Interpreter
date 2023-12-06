@@ -51,6 +51,7 @@ class Lexical_Analyzer:
             (r'MAEK', 'Typecast_Operation'),
             (r'A|IS NOW A', 'Type_Indicator'),
             (r'VISIBLE', 'Print_Statement'),
+            (r'\+','Print_Argument'),
             (r'GIMMEH', 'Input_Statement'),
             (r'O RLY\?', 'Start_If_Else_Statement'),
             (r'YA RLY', 'If_Block'),
