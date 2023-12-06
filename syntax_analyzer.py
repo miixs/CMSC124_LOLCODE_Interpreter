@@ -91,6 +91,8 @@ def func_codesection():
                 break
             case 'End_If_Else_Statement':
                 break
+            case 'Default_Block':
+                break
             case 'Noob_Return':
                 return_noob()
             case _:
@@ -138,20 +140,20 @@ def codesection():
         codesection()
 
 
-# def literal():
-#     match look_ahead[1]:
-#         case 'Yarn_Literal':
-#             matchc('Yarn_Literal')
-#         case 'Numbr_Literal':
-#             matchc('Numbr_Literal')
-#         case 'Noob_Literal':
-#             matchc('Noob_Literal')
-#         case 'Numbar_Literal':
-#             matchc('Numbar_Literal')
-#         case 'Troof_Literal':
-#             matchc('Troof_Literal')
-#         case _:
-#             raise StopExecution(f'missing literal')
+def literal():
+    match look_ahead[1]:
+        case 'Yarn_Literal':
+            matchc('Yarn_Literal')
+        case 'Numbr_Literal':
+            matchc('Numbr_Literal')
+        case 'Noob_Literal':
+            matchc('Noob_Literal')
+        case 'Numbar_Literal':
+            matchc('Numbar_Literal')
+        case 'Troof_Literal':
+            matchc('Troof_Literal')
+        case _:
+            raise StopExecution(f'missing literal')
 
 def typecast():
     if look_ahead[0] == 'MAEK':
@@ -165,23 +167,17 @@ def typecast():
         elif look_ahead[1] == 'Identifier':
             raise StopExecution('missing an A')
         
-
-def recast():
+    
+def assignment():
     matchc('Identifier')
     if look_ahead[0] == 'IS NOW A':
         matcht('IS NOW A')
         matchc('Type_Literal')
-    elif look_ahead[1] == 'Identifier':
-        raise StopExecution('missing an IS NOW A')
-    
-
-def assignment():
-    matchc('Identifier')
-    if look_ahead[0] == 'R':
+    elif look_ahead[0] == 'R':
         matcht('R')
         argument()
-    elif look_ahead[1] == 'Identifier':
-        raise StopExecution('might be missing an R')
+    else:
+        raise StopExecution('hanging identifier before')
 
 
 def argument():
@@ -377,7 +373,7 @@ def switch_case():
 def omg_block():
     if look_ahead[0] == 'OMG':
         matcht('OMG')
-        matchc('Yarn_Literal')
+        literal()
         func_codesection()
         omg_block()
 
@@ -426,7 +422,6 @@ def func_args():
 # ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================
 
 def parse(lexemes):
-    print("Hellooooo")
     ReadTokens(lexemes)
     global look_ahead
     look_ahead = tokens.pop(0)
