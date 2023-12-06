@@ -216,11 +216,11 @@ def multiple_arity_boolean():
 def output():
     if look_ahead[0] == 'VISIBLE':
         matcht('VISIBLE')
-        # print_arg()
+        print_output()
 
-# def print_arg():
-
-# def argument():
+def print_output():
+    argument()
+    print_output()
 
 
 def define_func():
@@ -251,9 +251,9 @@ def if_then():
     if look_ahead[0] == 'O RLY?':
         matcht('O RLY?')
         matcht('YA RLY')
-        # codesection()
+        func_codesection()
         matcht('NO WAI')
-        # codsection()
+        func_codesection()
         matcht('OIC')
 
 
@@ -262,7 +262,7 @@ def switch_case():
         matcht('WTF?')
         omg_block()
         matcht('OMGWTF')
-        # codsection()
+        func_codesection()
         matcht('OIC')
 
 
@@ -270,7 +270,7 @@ def omg_block():
     if look_ahead[0] == 'OMG':
         matcht('OMG')
         matchc('Yarn_Literal')
-        # codesection()
+        func_codesection()
         omg_block()
 
 
@@ -279,12 +279,11 @@ def loop():
         matcht('IM IN YR')
         matchc('Identifier')
         operation()
-        # if look_ahead[0] == 'YR':
         matcht('YR')
         matchc('Identifier')
         condition()
         # expr()
-        codesection()
+        func_codesection()
         matcht('IM OUTTA YR')
         matchc('Identifier')
 
@@ -308,12 +307,12 @@ def condition():
 def function_call():
     if look_ahead[0] == 'I IZ':
         matcht('I IZ')
-        # func()
-        # func_args()
+        define_func()
+        func_args()
         matcht('MKAY')
 
-# def func_args():
-    # codesection()
+def func_args():
+    func_codesection()
 
 
 # ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================
