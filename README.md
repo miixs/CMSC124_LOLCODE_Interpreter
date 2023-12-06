@@ -21,7 +21,7 @@ SYMBOL TABLE<br/>
 --- di ko pa alam ano laman, basta name of variable and value<br/>
 
 ## BUGS 
-- no symbol table yet
+- UP SA NO SYMBOL TABLE YET
 - understand logic mejo spagetthi
 - edit GUI
 - Lexemes: text widget irregular display when identifying long values, case: "a really really really really long string"
