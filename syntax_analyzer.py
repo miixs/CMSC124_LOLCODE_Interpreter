@@ -55,7 +55,7 @@ def var_declare():
         matchc('Identifier')
         if look_ahead[0] == 'ITZ':
             matcht('ITZ')
-            literal()
+            argument()
         var_declare()
 
 def func_codesection():
@@ -107,6 +107,14 @@ def codesection():
                 assignment() # MIGHT BE BUGGY
             case 'Start_Function_Statement':
                 define_func()
+            case 'Arithmetic_Operation':
+                arithmetic_op()
+            case 'Boolean_Operation':
+                boolean_op()
+            case 'Comparison_Operation':
+                comparison_op()
+            case 'Relational_Operation':
+                relational_op()
             case 'Return':
                 break
             case _:
@@ -116,20 +124,20 @@ def codesection():
         codesection()
 
 
-def literal():
-    match look_ahead[1]:
-        case 'Yarn_Literal':
-            matchc('Yarn_Literal')
-        case 'Numbr_Literal':
-            matchc('Numbr_Literal')
-        case 'Noob_Literal':
-            matchc('Noob_Literal')
-        case 'Numbar_Literal':
-            matchc('Numbar_Literal')
-        case 'Troof_Literal':
-            matchc('Troof_Literal')
-        case _:
-            raise StopExecution(f'missing literal')
+# def literal():
+#     match look_ahead[1]:
+#         case 'Yarn_Literal':
+#             matchc('Yarn_Literal')
+#         case 'Numbr_Literal':
+#             matchc('Numbr_Literal')
+#         case 'Noob_Literal':
+#             matchc('Noob_Literal')
+#         case 'Numbar_Literal':
+#             matchc('Numbar_Literal')
+#         case 'Troof_Literal':
+#             matchc('Troof_Literal')
+#         case _:
+#             raise StopExecution(f'missing literal')
 
 def typecast():
     if look_ahead[0] == 'MAEK':
@@ -163,11 +171,75 @@ def assignment():
 
 
 def argument():
-    if look_ahead[1] == 'Identifier':
-        matchc('Identifier')
-    else:
-        literal()
+    match look_ahead[1]:
+        case 'Identifier':
+            matchc('Identifier')
+        case 'Yarn_Literal':
+            matchc('Yarn_Literal')
+        case 'Numbr_Literal':
+            matchc('Numbr_Literal')
+        case 'Noob_Literal':
+            matchc('Noob_Literal')
+        case 'Numbar_Literal':
+            matchc('Numbar_Literal')
+        case 'Troof_Literal':
+            matchc('Troof_Literal')
+        case _:
+            expr()
+        
+def expr():
+    match look_ahead[1]:
+        case 'Arithmetic_Operation':
+            arithmetic_op()
+        case 'Boolean_Operation':
+            boolean_op()
+        case 'Comparison_Operation':
+            comparison_op()
+        case 'Relational_Operation':
+            relational_op()
+        case _:
+            raise StopExecution(f'missing an argument')
 
+
+def arithmetic_op():
+    if look_ahead[1] == 'Arithmetic_Operation':
+        matcht(look_ahead[0])
+        argument()
+        matcht('AN')
+        argument()
+
+def boolean_op():
+    if look_ahead[1] == 'Boolean_Operation':
+        if look_ahead[0] == 'NOT':
+            matcht('NOT')
+            argument()
+        else:
+            matcht(look_ahead[0])
+            argument()
+            matcht('AN')
+            argument()
+
+def comparison_op():
+    if look_ahead[1] == 'Comparison_Operation':
+        matcht(look_ahead[0])
+        argument()
+        matcht('AN')
+        argument()
+
+def relational_op():
+    if look_ahead[1] == 'Relational_Operation':
+        matcht(look_ahead[0])
+        argument()
+        matcht('AN')
+        if look_ahead[0] == 'BIGGR OF':
+            matcht('BIGGR OF')
+        elif look_ahead[0] == 'SMALLR OF':
+            matcht('SMALLR OF')
+        else:
+            raise StopExecution('missing BIGGR/SMALLR OF')
+        argument()
+        matcht('AN')
+        argument()
 
 def multi_arity():
     argument()

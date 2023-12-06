@@ -66,7 +66,7 @@ def save_file():
     with open(file_path, 'w') as file:
         file.write(text_widgets[0].get(1.0, tk.END))
 
-    run_program(filename)
+    run_program(file_path)
     # insert run function after saving
 
 
