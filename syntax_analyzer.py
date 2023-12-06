@@ -220,8 +220,9 @@ def output(): #print
 
 def print_output(): #print_arg
     argument()
-    matcht('\+')
-    print_output()
+    if look_ahead[0] == '+':
+        matcht('+')
+        print_output()
 
 
 def define_func():
