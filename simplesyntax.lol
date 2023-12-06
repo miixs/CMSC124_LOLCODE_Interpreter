@@ -1,20 +1,19 @@
 HAI
-    WAZZUP
-	I HAS A var1 ITZ 1
-	I HAS A var2 ITZ 2
-    BUHBYE
-ANY OF var2 AN var3 MKAY
-ANY OF var1 AN var5 MKAY
+WAZZUP
+I HAS A var1 ITZ 13
+BUHBYE
 
-GIMMEH var3
+MAEK var1 A NUMBR
+var1 R 15
 
-SMOOSH var1 AN var2 AN var3
-IM IN YR label NERFIN YR label TIL 
-ANY OF var2 AN var3 MKAY
-IM OUTTA YR label
-
-SMOOSH var1 AN var2
-IM OUTTA YR label
+HOW IZ I func1 YR num1 AN YR num2
+BTW this is the Variable_Declarations
+WAZZUP
+I HAS A var2 ITZ 5
+BUHBYE
+VISIBLE var2
+GTFO
+IF U SAY SO
 
 KTHXBYE
 

@@ -38,6 +38,10 @@ def codeblock():
     codesection()
 
 
+def func_codeblock():
+    datasection()
+    func_codesection()
+
 def datasection():
     if look_ahead[0] == 'WAZZUP':
         matcht('WAZZUP')
@@ -51,9 +55,37 @@ def var_declare():
         matchc('Identifier')
         if look_ahead[0] == 'ITZ':
             matcht('ITZ')
-            matchc('Numbr_Literal')
+            literal()
         var_declare()
 
+def func_codesection():
+    while look_ahead[0] != 'IF U SAY SO':
+        match look_ahead[1]:
+            case 'Input_Statement':
+                input()
+            case 'Print_Statement':
+                output()
+            case 'Multiple_Arity_Boolean':
+                multiple_arity_boolean()
+            case 'Concatenation':
+                concat()
+            case 'Start_Loop_Statement':
+                loop()
+            case 'Typecast_Operation':
+                typecast()
+            case 'Identifier':
+                assignment() # MIGHT BE BUGGY
+            case 'Start_Function_Statement':
+                define_func()
+            case 'Return':
+                return_func()
+            case 'Noob_Return':
+                return_noob()
+            case _:
+                raise StopExecution(f'an excess {look_ahead[0]}')
+            # case _:
+            #     raise StopExecution('an excess/unknown command')
+        func_codesection()
 
 def codesection():
     # literal()
@@ -69,6 +101,12 @@ def codesection():
                 concat()
             case 'Start_Loop_Statement':
                 loop()
+            case 'Typecast_Operation':
+                typecast()
+            case 'Identifier':
+                assignment() # MIGHT BE BUGGY
+            case 'Start_Function_Statement':
+                define_func()
             case 'Return':
                 break
             case _:
@@ -79,20 +117,56 @@ def codesection():
 
 
 def literal():
-    if matchc('Yarn_Literal'):
-        return True
-    elif matchc('Numbr_Literal'):
-        return True
-    elif matchc('Numbar_Literal'):
-        return True
-    elif matchc('Troof_Literal'):
-        return True
-    else:
-        return False
+    match look_ahead[1]:
+        case 'Yarn_Literal':
+            matchc('Yarn_Literal')
+        case 'Numbr_Literal':
+            matchc('Numbr_Literal')
+        case 'Noob_Literal':
+            matchc('Noob_Literal')
+        case 'Numbar_Literal':
+            matchc('Numbar_Literal')
+        case 'Troof_Literal':
+            matchc('Troof_Literal')
+        case _:
+            raise StopExecution(f'missing literal')
+
+def typecast():
+    if look_ahead[0] == 'MAEK':
+        matcht('MAEK')
+        matchc('Identifier')
+        if look_ahead[0] == 'A':
+            matcht('A')
+            matchc('Type_Literal')
+        elif look_ahead[1] == 'Type_Literal':
+            matchc('Type_Literal')
+        elif look_ahead[1] == 'Identifier':
+            raise StopExecution('missing an A')
+        
+
+def recast():
+    matchc('Identifier')
+    if look_ahead[0] == 'IS NOW A':
+        matcht('IS NOW A')
+        matchc('Type_Literal')
+    elif look_ahead[1] == 'Identifier':
+        raise StopExecution('missing an IS NOW A')
+    
+
+def assignment():
+    matchc('Identifier')
+    if look_ahead[0] == 'R':
+        matcht('R')
+        argument()
+    elif look_ahead[1] == 'Identifier':
+        raise StopExecution('might be missing an R')
 
 
 def argument():
-    matchc('Identifier')
+    if look_ahead[1] == 'Identifier':
+        matchc('Identifier')
+    else:
+        literal()
 
 
 def multi_arity():
@@ -100,6 +174,16 @@ def multi_arity():
     if look_ahead[0] == 'AN':
         matcht('AN')
         multi_arity()
+    elif look_ahead[1] == 'Identifier':
+        raise StopExecution('missing an AN')
+    
+
+def multiple_arity_args():
+    matcht('YR')
+    argument()
+    if look_ahead[0] == 'AN':
+        matcht('AN')
+        multiple_arity_args()
     elif look_ahead[1] == 'Identifier':
         raise StopExecution('missing an AN')
 
@@ -137,6 +221,24 @@ def output():
 # def print_arg():
 
 # def argument():
+
+
+def define_func():
+    if look_ahead[0] == 'HOW IZ I':
+        matcht('HOW IZ I')
+        matchc('Identifier')
+        multiple_arity_args()
+        func_codeblock()
+        matcht('IF U SAY SO')
+
+
+def return_func():
+    matcht('FOUND YR')
+    # expr()
+
+
+def return_noob():
+    matcht('GTFO')
 
 
 def input():
