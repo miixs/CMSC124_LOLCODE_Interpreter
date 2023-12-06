@@ -213,13 +213,14 @@ def multiple_arity_boolean():
         allof()
 
 
-def output():
+def output(): #print
     if look_ahead[0] == 'VISIBLE':
         matcht('VISIBLE')
         print_output()
 
-def print_output():
+def print_output(): #print_arg
     argument()
+    matcht('\+')
     print_output()
 
 
@@ -252,9 +253,17 @@ def if_then():
         matcht('O RLY?')
         matcht('YA RLY')
         func_codesection()
+        mebbe_block()
         matcht('NO WAI')
         func_codesection()
         matcht('OIC')
+
+
+def mebbe_block():
+    if look_ahead[0] == 'MEBBE':
+        matcht('MEBBE')
+        # expr()
+        func_codesection()
 
 
 def switch_case():
