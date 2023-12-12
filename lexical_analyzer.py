@@ -4,7 +4,7 @@ import re
 class Lexical_Analyzer:
     def __init__(self, filename):
         self.tokens = []
-        self.scan_code(filename)
+        self.read_program(filename)
         print(self.lolcode)
         self.tokenize()
         self.display_tokens()
@@ -21,8 +21,6 @@ class Lexical_Analyzer:
             token for token in removed_comments if (token[1] != 'Inline_Comment')]
         self.tokens = removed_comments
 
-    def scan_code(self, filename):
-        self.read_program(filename)
 
     def tokenize(self):
         line_count = 1
@@ -51,6 +49,7 @@ class Lexical_Analyzer:
             (r'MAEK', 'Typecast_Operation'),
             (r'A|IS NOW A', 'Type_Indicator'),
             (r'VISIBLE', 'Print_Statement'),
+            (r'\+','Print_Argument'),
             (r'GIMMEH', 'Input_Statement'),
             (r'O RLY\?', 'Start_If_Else_Statement'),
             (r'YA RLY', 'If_Block'),
@@ -76,7 +75,7 @@ class Lexical_Analyzer:
         ]
 
         RE_non_keywords = [
-            (r'NOOB|NUMBR|NUMBAR|YAR|TROOF', 'Type_Literal'),
+            (r'NOOB|NUMBR|NUMBAR|YARN|TROOF', 'Type_Literal'),
             (r'WIN|FAIL', 'Troof_Literal'),
             (r'-?[1-9]*0?\.[0-9]+', 'Numbar_Literal'),
             (r'-?0|[1-9]+[0-9]*', 'Numbr_Literal'),
