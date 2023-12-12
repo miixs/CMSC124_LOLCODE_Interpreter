@@ -1,12 +1,19 @@
 import os
 import copy
 import tkinter as tk
-from tkinter import Menu, filedialog, font, scrolledtext
+from tkinter import Menu, filedialog, font, scrolledtext, messagebox
 from lexical_analyzer import Lexical_Analyzer
 from syntax_analyzer import parse
+from symbol_table import Symbol_Table
 
 file_path = ""
 filename = ""
+
+
+def show_success():
+    gui_output.insert(
+        tk.END, f"\n\tSource code successfully parsed"
+    )
 
 
 def show_errors_lexeme(token, type, line):
@@ -30,12 +37,21 @@ def run_program(filename):
     lexemes.remove_comments()
     if (handle_errors_lexeme(lexemes)):
         return -1
+    
+    # show a symbol table
+    symtable = Symbol_Table()
+    for token in lexemes.tokens:
+        # symbol_name = token[0]
+        # symbol_type = token[1]
+        symtable.insert_symbol(token[0], token[1])
+    symtable.display_table()
 
     # will only show lexemes if syntax is correct
     isParsed = parse(copy.deepcopy(lexemes))
     print("isparsed:", isParsed)
     if isParsed == None:
         show_lexemes(lexemes)
+        show_success()
     else:
         handle_errors_syntax(isParsed)
 
