@@ -1,21 +1,45 @@
+class Symbol_Table_Node:
+    def __init__(self, name, value):
+        self.name = name
+        self.value = value
+        self.next = None
+
 class Symbol_Table:
     def __init__(self):
-        self.symbols = {}
+        self.head = None
     
-    # Insert key-value pair to the table/dictionary
-    def insert_symbol(self, name, type):
-        # if name in self.symbols:
-        #     raise ValueError(f"Symbol {name} is already in the table")
-        self.symbols[name] = {"type": type}
+    # Insert key-value pair to the linked list
+    def insert_symbol(self, name, value):
+        if self.duplicate_sym(name):
+            return
+        new_node = Symbol_Table_Node(name, value)
+        new_node.next = self.head
+        self.head = new_node
+    
+    def duplicate_sym(self, name):
+        current_node = self.head
+        while current_node:
+            if current_node.name == name:
+                return True
+            current_node = current_node.next
+        return False
 
     # Get table pointer from key/name
     def lookup_symbol(self, name):
-        return self.symbols.get(name, None)
+        current_node = self.head
+        while current_node:
+            if current_node.name == name:
+                return current_node.value
+            current_node = current_node.next
+        return None
     
     # Display Table in Terminal
     def display_table(self):
-        print("Symbol Table:--------------------")
-        print("{:<15} {:<10}".format("Name", "Type"))
+        current_node = self.head
+        print("--------Symbol Table-----------")
+        print("{:<15} {:<10}".format("Name", "Value"))
         print("-" * 25)
-        for name, info in self.symbols.items():
-            print("{:<15} {:<10}".format(name, info["type"]))
+        while current_node:
+            print("{:<15} {:<10}".format(current_node.name, current_node.value))
+            current_node = current_node.next
+        print("-------------------------------\n")

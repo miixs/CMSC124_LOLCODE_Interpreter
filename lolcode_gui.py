@@ -33,17 +33,22 @@ def update_button_width():
 
 def run_program(filename):
     lexemes = Lexical_Analyzer(filename)
+    symtable = Symbol_Table()
     lexemes.save_tokens()
     lexemes.remove_comments()
     if (handle_errors_lexeme(lexemes)):
         return -1
     
-    # show a symbol table
-    symtable = Symbol_Table()
+    # Symbol Table PART 1 : Lexical Analysis -- Create an entry for each identifier encountered + IT
     for token in lexemes.tokens:
-        # symbol_name = token[0]
-        # symbol_type = token[1]
-        symtable.insert_symbol(token[0], token[1])
+        symbol_name = token[0]
+        symbol_type = token[1]
+
+        match symbol_type:
+            case "Identifier":
+                symtable.insert_symbol(symbol_name, " ")
+            case "Print_Statement":
+                symtable.insert_symbol("IT", " ")
     symtable.display_table()
 
     # will only show lexemes if syntax is correct

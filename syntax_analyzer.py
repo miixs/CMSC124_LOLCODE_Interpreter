@@ -52,11 +52,14 @@ def datasection():
 def var_declare():
     if look_ahead[0] == 'I HAS A':
         matcht('I HAS A')
+        if look_ahead[1] == 'Identifier':
+            print("HEEEEEEEEEEEEEEEEEEEY!!!!!!!!!!!!!!!!!!!")
         matchc('Identifier')
         if look_ahead[0] == 'ITZ':
             matcht('ITZ')
             argument()
         var_declare()
+    
 
 def func_codesection():
     while look_ahead[0] != 'IF U SAY SO':
