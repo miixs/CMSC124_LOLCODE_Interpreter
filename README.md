@@ -21,7 +21,7 @@ SYMBOL TABLE<br/>
 --- di ko pa alam ano laman, basta name of variable and value<br/>
 
 ## BUGS 
-- UP SA NO SYMBOL TABLE YET
+- SYMBOL TABLE WORKING FOUNDATION. PLZ report if may di na-catch
 - understand logic mejo spagetthi
 - edit GUI
 - Lexemes: text widget irregular display when identifying long values, case: "a really really really really long string"
@@ -29,5 +29,9 @@ SYMBOL TABLE<br/>
 
 
 ## FIXES
-- GUI edited with customTkinter (install with: pip install customtkinter, pip install customtkinter --upgrade)
-![Image of Edited GUI](https://i.imgur.com/pJnujks.png)
+- Yarn Literal regex fixed from detecting multiple strings between two ""s in VISIBLE statement (syntax)
+- Symbol Table added and modified from dictionary > linked list
+- Syntax Analyzer added some functionality for symtable operations
+- added global symtable ^
+- added global modify_node: pointer to node for editing. Global for scope.
+- symbol table now only prints when parse is successful

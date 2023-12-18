@@ -46,17 +46,17 @@ def run_program(filename):
 
         match symbol_type:
             case "Identifier":
-                symtable.insert_symbol(symbol_name, " ")
+                symtable.insert_symbol(symbol_name, "")
             case "Print_Statement":
-                symtable.insert_symbol("IT", " ")
-    symtable.display_table()
+                symtable.insert_symbol("IT", "")
 
     # will only show lexemes if syntax is correct
-    isParsed = parse(copy.deepcopy(lexemes))
+    isParsed = parse(copy.deepcopy(lexemes), symtable)
     print("isparsed:", isParsed)
     if isParsed == None:
         show_lexemes(lexemes)
         show_success()
+        symtable.display_table()
     else:
         handle_errors_syntax(isParsed)
 

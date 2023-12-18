@@ -29,7 +29,7 @@ class Symbol_Table:
         current_node = self.head
         while current_node:
             if current_node.name == name:
-                return current_node.value
+                return current_node
             current_node = current_node.next
         return None
     

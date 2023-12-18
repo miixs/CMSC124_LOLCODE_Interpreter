@@ -1,5 +1,9 @@
+from symbol_table import Symbol_Table
+
 tokens = []
 look_ahead = ()
+symtable = Symbol_Table()
+modify_node = ()
 
 # ====================================== READING TOKENS ====================================
 
@@ -52,8 +56,12 @@ def datasection():
 def var_declare():
     if look_ahead[0] == 'I HAS A':
         matcht('I HAS A')
-        if look_ahead[1] == 'Identifier':
-            print("HEEEEEEEEEEEEEEEEEEEY!!!!!!!!!!!!!!!!!!!")
+        # Symbol Table PART 2 : Syntax Analysis -- determine the value of identifier from syntax
+        # When an Identifier is encountered in the analysis, find it in the symbol table and modify its value accordingly
+        global modify_node
+        st_ident = look_ahead[0]
+        head = GetSymTableHead()
+        modify_node = head.lookup_symbol(st_ident)
         matchc('Identifier')
         if look_ahead[0] == 'ITZ':
             matcht('ITZ')
@@ -172,6 +180,10 @@ def typecast():
         
     
 def assignment():
+    global modify_node
+    st_ident = look_ahead[0]
+    head = GetSymTableHead()
+    modify_node = head.lookup_symbol(st_ident)
     matchc('Identifier')
     if look_ahead[0] == 'IS NOW A':
         matcht('IS NOW A')
@@ -186,16 +198,27 @@ def assignment():
 def argument():
     match look_ahead[1]:
         case 'Identifier':
+            # [SYMBOL TABLE] If identifier, look for the value of identifier -- this is in the case of IT, usually
+            id = symtable.lookup_symbol(look_ahead[0])
+            modify_node.value = modify_node.value + id.value
             matchc('Identifier')
         case 'Yarn_Literal':
+            if modify_node.name == "IT":
+                modify_node.value = modify_node.value + look_ahead[0][1:-1]
+            else:
+                modify_node.value = look_ahead[0][1:-1]
             matchc('Yarn_Literal')
         case 'Numbr_Literal':
+            modify_node.value = look_ahead[0]
             matchc('Numbr_Literal')
         case 'Noob_Literal':
+            modify_node.value = look_ahead[0]
             matchc('Noob_Literal')
         case 'Numbar_Literal':
+            modify_node.value = look_ahead[0]
             matchc('Numbar_Literal')
         case 'Troof_Literal':
+            modify_node.value = look_ahead[0]
             matchc('Troof_Literal')
         case _:
             expr()
@@ -311,6 +334,9 @@ def output(): #print
         print_output()
 
 def print_output(): #print_arg
+    global modify_node
+    head = GetSymTableHead()
+    modify_node = head.lookup_symbol("IT")
     argument()
     if look_ahead[0] == '+':
         matcht('+')
@@ -320,11 +346,16 @@ def print_output(): #print_arg
 def define_func():
     if look_ahead[0] == 'HOW IZ I':
         matcht('HOW IZ I')
+        # global modify_node
+        # st_ident = look_ahead[0]
+        # head = GetSymTableHead()
+        # modify_node = head.lookup_symbol(st_ident)
         matchc('Identifier')
         multiple_arity_args()
-        func_codeblock()
+        func_codesection()
         if look_ahead[0] == 'IF U SAY SO':
             matcht('IF U SAY SO')
+            # modify_node.value = st_ident
         else:
             raise StopExecution(f'an excess {look_ahead[0]}')
 
@@ -422,11 +453,18 @@ def func_args():
     func_codesection()
 
 
+def GetSymTableHead():
+    global symtable
+    return symtable
+
+
 # ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================
 
-def parse(lexemes):
+def parse(lexemes, st):
     ReadTokens(lexemes)
     global look_ahead
+    global symtable
+    symtable = st
     look_ahead = tokens.pop(0)
     # print(f'lookahead is here: {look_ahead}')
     if look_ahead[0] == 'HAI':
