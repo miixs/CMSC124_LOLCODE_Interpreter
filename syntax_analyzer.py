@@ -453,45 +453,64 @@ def boolean_op():
 
 
 def comparison_op():
+    comparison_operation = look_ahead[0]
     matcht(look_ahead[0])
-    arg1_datatype = AssignDataType(look_ahead[1])
-    arg1_val1 = look_ahead
+    arg1 = look_ahead
     argument()
     matcht('AN')
     if look_ahead[0] in ['BIGGR OF', 'SMALLR OF']:
-        relational_op(arg1_val1, arg1_datatype)
+        relational_op(comparison_operation, arg1)
 
     else:
-        arg2_datatype = AssignDataType(look_ahead[1])
+        arg2 = look_ahead
         argument()
         # insert implicit typecasting before error msg
-        if arg1_datatype != arg2_datatype or (arg1_datatype != 'Numbar' and arg1_datatype != 'Numbr'):
+        if AssignDataType(arg1[1]) != AssignDataType(arg2[1]) or (AssignDataType(arg1[1]) not in ['Numbr', 'Numbar']):
             raise StopExecution(
                 "that the arguments given before are not both NUMBRs/NUMBARs")
+
+        match comparison_operation:
+            case 'BOTH SAEM':
+                modify_node.value = 'WIN' if arg1[0] == arg2[0] else 'FAIL'
+            case 'DIFFRINT':
+                modify_node.value = 'FAIL' if arg1[0] == arg2[0] else 'WIN'
 
         if look_ahead[0] == 'O RLY?':
             if_then()
 
 
-def relational_op(arg1_val1, arg1_datatype):
+def relational_op(comparison_operation, arg1):
+    relational_operation = look_ahead[0]
     if look_ahead[0] == 'BIGGR OF':
         matcht('BIGGR OF')
     elif look_ahead[0] == 'SMALLR OF':
         matcht('SMALLR OF')
 
-    arg1_val2 = look_ahead
-    print("arg1v2", arg1_val2)
-
+    arg1_v2 = look_ahead
     argument()
     matcht('AN')
-    arg2_datatype = AssignDataType(look_ahead[1])
+
+    arg2 = look_ahead
     argument()
 
-    if arg1_val1 != arg1_val2:
-        raise StopExecution('wrong use of parameters: <x> <x> <y>')
-    if arg1_datatype != arg2_datatype or (arg1_datatype != 'Numbar' and arg1_datatype != 'Numbr'):
+    if AssignDataType(arg1_v2[1]) != AssignDataType(arg2[1]) or AssignDataType(arg1_v2[1]) not in ['Numbr', 'Numbar']:
         raise StopExecution(
             "that the arguments given before are not both NUMBRs/NUMBARs")
+    if arg1 != arg1_v2:
+        print(arg1, arg1_v2)
+        print("asd", AssignDataType(arg1_v2[1]), AssignDataType(arg2[1]))
+        raise StopExecution('wrong use of parameters: <x> <x> <y>')
+
+    print("asdasd", comparison_operation, relational_operation)
+    match (comparison_operation, relational_operation):
+        case ('BOTH SAEM', 'BIGGR OF'):
+            modify_node.value = 'WIN' if arg1[0] == arg2[0] and arg1[0] > arg2[0] else 'FAIL'
+        case ('BOTH SAEM', 'SMALLR OF'):
+            modify_node.value = 'WIN' if arg1[0] == arg2[0] and arg1[0] < arg2[0] else 'FAIL'
+        case ('DIFFRINT', 'BIGGR OF'):
+            modify_node.value = 'WIN' if arg1[0] != arg2[0] and arg1[0] > arg2[0] else 'FAIL'
+        case ('DIFFRINT', 'SMALLR OF'):
+            modify_node.value = 'WIN' if arg1[0] != arg2[0] and arg1[0] < arg2[0] else 'FAIL'
 
     if look_ahead[0] == 'O RLY?':
         if_then()
