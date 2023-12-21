@@ -384,23 +384,69 @@ def arithmetic_op():
         if_then()
 
 
+def ImplicitArgToTroof(arg):
+    if AssignDataType(arg[1]) == "Noob":
+        return ('FAIL', 'Troof_Literal', arg[2])
+    elif AssignDataType(arg[1]) in ['Numbr', 'Numbar']:
+        if arg[0] > 0:
+            return ('WIN', 'Troof_Literal', arg[2])
+        else:
+            return ('FAIL', 'Troof_Literal', arg[2])
+    elif AssignDataType(arg[1]) == "Yarn":
+        if arg[0] == "" or arg[0] == '':
+            return ('FAIL', 'Troof_Literal', arg[2])
+        else:
+            return ('WIN', 'Troof_Literal', arg[2])
+    else:
+        return arg
+
+
 def boolean_op():
     if look_ahead[0] == 'NOT':
         matcht('NOT')
-        arg1_datatype = AssignDataType(look_ahead[1])
-        argument()
-    else:
-        matcht(look_ahead[0])
-        arg1_datatype = AssignDataType(look_ahead[1])
-        argument()
-        matcht('AN')
-        arg2_datatype = AssignDataType(look_ahead[1])
+        arg = look_ahead
         argument()
 
-    # insert implicit typecasting
-    if arg1_datatype != 'Troof' or arg2_datatype != 'Troof':
-        raise StopExecution(
-            "that there was given an invalid argument previously")
+        arg = ImplicitArgToTroof(arg)
+
+        match arg[0]:
+            case 'FAIL':
+                modify_node.value = 'WIN'
+            case 'WIN':
+                modify_node.value = 'FAIL'
+
+        if AssignDataType(arg[1]) != 'Troof':
+            raise StopExecution(
+                "that there was given an invalid argument previously")
+
+    else:
+        boolean_operation = look_ahead[0]
+        matcht(look_ahead[0])
+        arg1 = look_ahead
+        argument()
+        matcht('AN')
+        arg2 = look_ahead
+        argument()
+
+        arg1 = ImplicitArgToTroof(arg1)
+        arg2 = ImplicitArgToTroof(arg2)
+
+        match boolean_operation:
+            case 'BOTH OF':
+                modify_node.value = 'WIN' if (
+                    arg1[0] == arg2[0] == 'WIN') else 'FAIL'
+            case 'EITHER OF':
+                modify_node.value = 'WIN' if (
+                    arg1[0] == 'WIN' or arg2[0] == 'WIN') else 'FAIL'
+            case 'WON OF':
+                modify_node.value = 'WIN' if (
+                    arg1[0] == 'WIN' or arg2[0] == 'WIN') else 'FAIL'
+                if (arg1[0] == arg2[0] == 'WIN'):
+                    modify_node.value = 'FAIL'
+
+        if AssignDataType(arg1[1]) != 'Troof' or AssignDataType(arg2[1]) != 'Troof':
+            raise StopExecution(
+                "that there was given an invalid argument previously")
 
     if look_ahead[0] == 'O RLY?':
         if_then()
