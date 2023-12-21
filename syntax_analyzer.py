@@ -88,6 +88,15 @@ def multiple_arity_args():
         raise StopExecution('missing an AN')
 
 
+def EditTupleValue(arg_tuple, index, value):
+    list_form = list(arg_tuple)
+    list_form[index] = value
+    print("here:", type(list_form[index]), type(value))
+    arg_tuple = tuple(list_form)
+
+    return arg_tuple
+
+
 # ====================================== FUNCITONS FOR ABSTRACTIONS ====================================
 
 
@@ -305,18 +314,71 @@ def expr():
             raise StopExecution(f'missing an argument')
 
 
+def ImplicitTroofToNumbr(arg):
+    if arg[0] == "WIN":
+        return (1, "Numbr_Literal", arg[2])
+    elif arg[0] == "FAIL":
+        return (0, "Numbr_Literal", arg[2])
+
+
+def ImplicitYarnToNumber(arg):
+    yarn_value = arg[0][1:-1]
+    print("yarnvalue:", yarn_value)
+    try:
+        int_num = int(yarn_value)
+        return (int_num, "Numbr_Literal", arg[2])
+    except:
+        try:
+            float_num = float(yarn_value)
+            return (float_num, "Numbar_Literal", arg[2])
+        except:
+            raise StopExecution(
+                "given YARN cannot be typecasted to NUMBR/NUMBR")
+
+
 def arithmetic_op():
+    arithmetic_operation = look_ahead[0]
     matcht(look_ahead[0])
-    arg1_datatype = AssignDataType(look_ahead[1])
+    arg1 = look_ahead
     argument()
     matcht('AN')
-    arg2_datatype = AssignDataType(look_ahead[1])
+    arg2 = look_ahead
     argument()
+    print("arg1", arg1)
 
-    # insert typecast
+    # implicit typecast for <TROOF> TO <NUMBR>
+    if AssignDataType(arg1[1]) == "Troof":
+        arg1 = ImplicitTroofToNumbr(arg1)
+    if AssignDataType(arg2[1]) == "Troof":
+        arg2 = ImplicitTroofToNumbr(arg2)
 
-    if arg1_datatype not in ['Numbr', 'Numbar'] or arg2_datatype not in ['Numbr', 'Numbar']:
+    # implicit typecast for <YARN> TO <NUMBR>
+    if AssignDataType(arg1[1]) == "Yarn":
+        arg1 = ImplicitYarnToNumber(arg1)
+    if AssignDataType(arg2[1]) == "Yarn":
+        arg2 = ImplicitYarnToNumber(arg2)
+
+    if AssignDataType(arg1[1]) not in ['Numbr', 'Numbar']:
         raise StopExecution("have given an invalid argument previously")
+
+    match arithmetic_operation:
+        case 'SUM OF':
+            modify_node.value = arg1[0] + arg2[0]
+        case 'DIFF OF':
+            modify_node.value = arg1[0] - arg2[0]
+        case 'PRODUKT OF':
+            modify_node.value = arg1[0] * arg2[0]
+        case 'QUOSHUNT OF':
+            modify_node.value = arg1[0] / arg2[0]
+        case 'MOD OF':
+            modify_node.value = arg1[0] % arg2[0]
+        case 'BIGGR OF':
+            modify_node.value = arg1[0] if arg1[0] > arg2[0] else arg2[0]
+        case 'SMALLR OF':
+            modify_node.value = arg1[0] if arg1[0] < arg2[0] else arg2[0]
+
+    modify_node.data_type = 'Numbar_Literal' if "Numbar_Literal" in [
+        arg1[1], arg2[1]] else 'Numbr_Literal'
 
     if look_ahead[0] == 'O RLY?':
         if_then()
