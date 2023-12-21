@@ -13,7 +13,24 @@ HAI
     VISIBLE temp BTW hi
 float R "yar"
 
+num R BOTH SAEM 2 AN BIGGR OF "2" AN 3
+
+
 KTHXBYE
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

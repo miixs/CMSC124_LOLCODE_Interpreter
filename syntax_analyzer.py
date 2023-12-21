@@ -36,7 +36,61 @@ def matchc(classification):
         raise StopExecution(f'missing a/an {classification}')
 
 
+# ====================================== HELPER FUNCTIONS =========================================
+
+def AssignDataType(classification):
+    match classification:
+        case 'Yarn_Literal':
+            return 'Yarn'
+        case 'Numbr_Literal':
+            return 'Numbr'
+        case 'Noob_Literal':
+            return 'Noob'
+        case 'Numbar_Literal':
+            return 'Numbar'
+        case 'Troof_Literal':
+            return 'Troof'
+        case 'Arithmetic_Operation':
+            return 'Numbr'
+        case 'Boolean_Operation':
+            return 'Troof'
+        case 'Comparison_Operation':
+            return 'Troof'
+        case 'Relational_Operation':
+            return 'Troof'
+        case 'Concatenation':
+            return 'Yarn'
+        case 'Multiple_Arity_Boolean':
+            return 'Troof'
+
+
+def GetSymTableHead():
+    global symtable
+    return symtable
+
+
+def multi_arity():
+    argument()
+    if look_ahead[0] == 'AN':
+        matcht('AN')
+        multi_arity()
+    elif look_ahead[1] == 'Identifier':
+        raise StopExecution('missing an AN')
+
+
+def multiple_arity_args():
+    matcht('YR')
+    argument()
+    if look_ahead[0] == 'AN':
+        matcht('AN')
+        multiple_arity_args()
+    elif look_ahead[1] == 'Identifier':
+        raise StopExecution('missing an AN')
+
+
 # ====================================== FUNCITONS FOR ABSTRACTIONS ====================================
+
+
 def codeblock():
     datasection()
     codesection()
@@ -73,32 +127,6 @@ def var_declare():
             modify_node.data_type = AssignDataType(look_ahead[1])
             argument()
         var_declare()
-
-
-def AssignDataType(classification):
-    match classification:
-        case 'Yarn_Literal':
-            return 'Yarn'
-        case 'Numbr_Literal':
-            return 'Numbr'
-        case 'Noob_Literal':
-            return 'Noob'
-        case 'Numbar_Literal':
-            return 'Numbar'
-        case 'Troof_Literal':
-            return 'Troof'
-        case 'Arithmetic_Operation':
-            return 'Numbr'
-        case 'Boolean_Operation':
-            return 'Troof'
-        case 'Comparison_Operation':
-            return 'Troof'
-        case 'Relational_Operation':
-            return 'Troof'
-        case 'Concatenation':
-            return 'Yarn'
-        case 'Multiple_Arity_Boolean':
-            return 'Troof'
 
 
 def func_codesection():
@@ -279,9 +307,17 @@ def expr():
 
 def arithmetic_op():
     matcht(look_ahead[0])
+    arg1_datatype = AssignDataType(look_ahead[1])
     argument()
     matcht('AN')
+    arg2_datatype = AssignDataType(look_ahead[1])
     argument()
+
+    # insert typecast
+
+    if arg1_datatype not in ['Numbr', 'Numbar'] or arg2_datatype not in ['Numbr', 'Numbar']:
+        raise StopExecution("have given an invalid argument previously")
+
     if look_ahead[0] == 'O RLY?':
         if_then()
 
@@ -289,66 +325,80 @@ def arithmetic_op():
 def boolean_op():
     if look_ahead[0] == 'NOT':
         matcht('NOT')
+        arg1_datatype = AssignDataType(look_ahead[1])
         argument()
     else:
         matcht(look_ahead[0])
+        arg1_datatype = AssignDataType(look_ahead[1])
         argument()
         matcht('AN')
+        arg2_datatype = AssignDataType(look_ahead[1])
         argument()
+
+    # insert implicit typecasting
+    if arg1_datatype != 'Troof' or arg2_datatype != 'Troof':
+        raise StopExecution(
+            "that there was given an invalid argument previously")
+
     if look_ahead[0] == 'O RLY?':
         if_then()
 
 
 def comparison_op():
     matcht(look_ahead[0])
+    arg1_datatype = AssignDataType(look_ahead[1])
+    arg1_val1 = look_ahead
     argument()
     matcht('AN')
-    argument()
+    if look_ahead[0] in ['BIGGR OF', 'SMALLR OF']:
+        relational_op(arg1_val1, arg1_datatype)
 
-    if look_ahead[0] == 'O RLY?':
-        if_then()
+    else:
+        arg2_datatype = AssignDataType(look_ahead[1])
+        argument()
+        # insert implicit typecasting before error msg
+        if arg1_datatype != arg2_datatype or (arg1_datatype != 'Numbar' and arg1_datatype != 'Numbr'):
+            raise StopExecution(
+                "that the arguments given before are not both NUMBRs/NUMBARs")
+
+        if look_ahead[0] == 'O RLY?':
+            if_then()
 
 
-def relational_op():
-    matcht(look_ahead[0])
-    argument()
-    matcht('AN')
+def relational_op(arg1_val1, arg1_datatype):
     if look_ahead[0] == 'BIGGR OF':
         matcht('BIGGR OF')
     elif look_ahead[0] == 'SMALLR OF':
         matcht('SMALLR OF')
-    else:
-        raise StopExecution('missing BIGGR/SMALLR OF')
+
+    arg1_val2 = look_ahead
+    print("arg1v2", arg1_val2)
+
     argument()
     matcht('AN')
+    arg2_datatype = AssignDataType(look_ahead[1])
     argument()
+
+    if arg1_val1 != arg1_val2:
+        raise StopExecution('wrong use of parameters: <x> <x> <y>')
+    if arg1_datatype != arg2_datatype or (arg1_datatype != 'Numbar' and arg1_datatype != 'Numbr'):
+        raise StopExecution(
+            "that the arguments given before are not both NUMBRs/NUMBARs")
 
     if look_ahead[0] == 'O RLY?':
         if_then()
-
-
-def multi_arity():
-    argument()
-    if look_ahead[0] == 'AN':
-        matcht('AN')
-        multi_arity()
-    elif look_ahead[1] == 'Identifier':
-        raise StopExecution('missing an AN')
-
-
-def multiple_arity_args():
-    matcht('YR')
-    argument()
-    if look_ahead[0] == 'AN':
-        matcht('AN')
-        multiple_arity_args()
-    elif look_ahead[1] == 'Identifier':
-        raise StopExecution('missing an AN')
 
 
 def concat():
     matcht('SMOOSH')
     multi_arity()
+
+
+def multiple_arity_boolean():
+    if look_ahead[0] == 'ANY OF':
+        anyof()
+    elif look_ahead[0] == 'ALL OF':
+        allof()
 
 
 def allof():
@@ -361,13 +411,6 @@ def anyof():
     matcht('ANY OF')
     multi_arity()
     matcht('MKAY')
-
-
-def multiple_arity_boolean():
-    if look_ahead[0] == 'ANY OF':
-        anyof()
-    elif look_ahead[0] == 'ALL OF':
-        allof()
 
 
 def output():  # print
@@ -495,11 +538,6 @@ def function_call():
 
 def func_args():
     func_codesection()
-
-
-def GetSymTableHead():
-    global symtable
-    return symtable
 
 
 # ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================
