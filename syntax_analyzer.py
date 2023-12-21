@@ -4,6 +4,7 @@ tokens = []
 look_ahead = ()
 symtable = Symbol_Table()
 modify_node = ()
+args = []
 
 # ====================================== READING TOKENS ====================================
 
@@ -73,6 +74,51 @@ def var_declare():
             argument()
         var_declare()
 
+
+def loop_codesection():
+    while look_ahead[0] != 'IM OUTTA YR':
+        match look_ahead[1]:
+            case 'Input_Statement':
+                input()
+            case 'Print_Statement':
+                output()
+            case 'Multiple_Arity_Boolean':
+                multiple_arity_boolean()
+            case 'Concatenation':
+                concat()
+            case 'Start_Loop_Statement':
+                loop()
+            case 'Start_Switch_Case_Statement':
+                switch_case()
+            case 'Typecast_Operation':
+                typecast()
+            case 'Identifier':
+                assignment()  # MIGHT BE BUGGY
+            case 'Start_Function_Statement':
+                define_func()
+            case 'Arithmetic_Operation':
+                arithmetic_op()
+            case 'Boolean_Operation':
+                boolean_op()
+            case 'Comparison_Operation':
+                comparison_op()
+            case 'Relational_Operation':
+                relational_op()
+            case 'Else_Block':
+                break
+            case 'End_If_Else_Statement':
+                break
+            case 'Default_Block':
+                break
+            case 'End_Loop_Statement':
+                break
+            case 'Noob_Return':
+                return_noob()
+            case _:
+                raise StopExecution(f'an excess {look_ahead[0]}')
+            # case _:
+            #     raise StopExecution('an excess/unknown command')
+        loop_codesection()
 
 def func_codesection():
     while look_ahead[0] != 'IF U SAY SO':
@@ -207,9 +253,11 @@ def argument():
         case 'Identifier':
             # [SYMBOL TABLE] If identifier, look for the value of identifier -- this is in the case of IT, usually
             id = symtable.lookup_symbol(look_ahead[0])
+            args.append(id.value)
             modify_node.value = modify_node.value + id.value
             matchc('Identifier')
         case 'Yarn_Literal':
+            args.append(look_ahead[0])
             modify_node.data_type = "Yarn"
             if modify_node.name == "IT":
                 modify_node.value = modify_node.value + look_ahead[0][1:-1]
@@ -217,20 +265,36 @@ def argument():
                 modify_node.value = look_ahead[0][1:-1]
             matchc('Yarn_Literal')
         case 'Numbr_Literal':
-            modify_node.value = look_ahead[0]
-            modify_node.data_type = "Numbr"
+            args.append(look_ahead[0])
+            if modify_node.name == "IT":
+                modify_node.value = modify_node.value + look_ahead[0]
+            else:
+                modify_node.value = look_ahead[0]
+                modify_node.data_type = "Numbr"
             matchc('Numbr_Literal')
         case 'Noob_Literal':
-            modify_node.value = look_ahead[0]
-            modify_node.data_type = "Noob"
+            args.append(look_ahead[0])
+            if modify_node.name == "IT":
+                modify_node.value = modify_node.value + look_ahead[0]
+            else:
+                modify_node.value = look_ahead[0]
+                modify_node.data_type = "Noob"
             matchc('Noob_Literal')
         case 'Numbar_Literal':
-            modify_node.value = look_ahead[0]
-            modify_node.data_type = "Numbar"
+            args.append(look_ahead[0])
+            if modify_node.name == "IT":
+                modify_node.value = modify_node.value + look_ahead[0]
+            else:
+                modify_node.value = look_ahead[0]
+                modify_node.data_type = "Numbar"
             matchc('Numbar_Literal')
         case 'Troof_Literal':
-            modify_node.value = look_ahead[0]
-            modify_node.data_type = "Troof"
+            args.append(look_ahead[0])
+            if modify_node.name == "IT":
+                modify_node.value = modify_node.value + look_ahead[0]
+            else:
+                modify_node.value = look_ahead[0]
+                modify_node.data_type = "Troof"
             matchc('Troof_Literal')
         case _:
             expr()
@@ -244,6 +308,7 @@ def expr():
             boolean_op()
         case 'Comparison_Operation':
             comparison_op()
+            return 'comparison'
         case 'Relational_Operation':
             relational_op()
         case 'Concatenation':
@@ -278,6 +343,7 @@ def boolean_op():
 
 def comparison_op():
     matcht(look_ahead[0])
+    args.clear()
     argument()
     matcht('AN')
     argument()
@@ -355,8 +421,7 @@ def output():  # print
 
 def print_output():  # print_arg
     global modify_node
-    head = GetSymTableHead()
-    modify_node = head.lookup_symbol("IT")
+    modify_node = symtable.lookup_symbol("IT")
     argument()
     if look_ahead[0] == '+':
         matcht('+')
@@ -433,18 +498,41 @@ def omg_block():
 
 
 def loop():
+    global modify_node
+    global args
     if look_ahead[0] == 'IM IN YR':
         matcht('IM IN YR')
         matchc('Identifier')
         operation()
         matcht('YR')
-        matchc('Identifier')
-        condition()
-        expr()
-        func_codesection()
-        matcht('IM OUTTA YR')
+
+        st_ident = look_ahead[0]
+        head = GetSymTableHead()
+        modify_node = head.lookup_symbol(st_ident)
+        # [GLOBAL NODE] we are now looking at the correct node/symbol in the symtable
+        if modify_node:
+            if modify_node.data_type == 'Numbr' or modify_node.data_type == 'Numbar':
+                # if data_type can be cast to an enumerable type, assign it to an iterator var
+                iterator = modify_node.value
+                # print(temp_operand)
+            else:
+                raise StopExecution(f'non-enumerable data type for loop operation')
+        else:
+            raise StopExecution(f'looking for Numbr/Numbar for operation')
+        
         matchc('Identifier')
 
+        # LOOK for the condition of the loop to be met by the _iterator, store it to a variable
+        condition()
+        
+        expr()
+        loop_codesection()
+        end_loop()
+
+
+def end_loop():
+    matcht('IM OUTTA YR')
+    matchc('Identifier')
 
 def operation():
     if look_ahead[0] == 'UPPIN':
@@ -457,9 +545,11 @@ def operation():
 def condition():
     if look_ahead[0] == 'TIL':
         matcht('TIL')
+        return 'TIL'
 
     elif look_ahead[0] == 'WILE':
         matcht('WILE')
+        return 'WILE'
 
 
 def function_call():
