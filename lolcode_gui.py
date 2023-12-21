@@ -38,7 +38,7 @@ def run_program(filename):
     lexemes.remove_comments()
     if (handle_errors_lexeme(lexemes)):
         return -1
-    
+
     # Symbol Table PART 1 : Lexical Analysis -- Create an entry for each identifier encountered + IT
     for token in lexemes.tokens:
         symbol_name = token[0]
@@ -46,9 +46,9 @@ def run_program(filename):
 
         match symbol_type:
             case "Identifier":
-                symtable.insert_symbol(symbol_name, "")
+                symtable.insert_symbol(symbol_name)
             case "Print_Statement":
-                symtable.insert_symbol("IT", "")
+                symtable.insert_symbol("IT")
 
     # will only show lexemes if syntax is correct
     isParsed = parse(copy.deepcopy(lexemes), symtable)
