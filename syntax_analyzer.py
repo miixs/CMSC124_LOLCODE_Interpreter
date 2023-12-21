@@ -70,8 +70,35 @@ def var_declare():
             matchc('Identifier')
         if look_ahead[0] == 'ITZ':
             matcht('ITZ')
+            modify_node.data_type = AssignDataType(look_ahead[1])
             argument()
         var_declare()
+
+
+def AssignDataType(classification):
+    match classification:
+        case 'Yarn_Literal':
+            return 'Yarn'
+        case 'Numbr_Literal':
+            return 'Numbr'
+        case 'Noob_Literal':
+            return 'Noob'
+        case 'Numbar_Literal':
+            return 'Numbar'
+        case 'Troof_Literal':
+            return 'Troof'
+        case 'Arithmetic_Operation':
+            return 'Numbr'
+        case 'Boolean_Operation':
+            return 'Troof'
+        case 'Comparison_Operation':
+            return 'Troof'
+        case 'Relational_Operation':
+            return 'Troof'
+        case 'Concatenation':
+            return 'Yarn'
+        case 'Multiple_Arity_Boolean':
+            return 'Troof'
 
 
 def func_codesection():
@@ -197,6 +224,7 @@ def assignment():
         matchc('Type_Literal')
     elif look_ahead[0] == 'R':
         matcht('R')
+        modify_node.data_type = AssignDataType(look_ahead[1])
         argument()
     else:
         raise StopExecution('hanging identifier before')
@@ -210,7 +238,6 @@ def argument():
             modify_node.value = modify_node.value + id.value
             matchc('Identifier')
         case 'Yarn_Literal':
-            modify_node.data_type = "Yarn"
             if modify_node.name == "IT":
                 modify_node.value = modify_node.value + look_ahead[0][1:-1]
             else:
@@ -218,19 +245,15 @@ def argument():
             matchc('Yarn_Literal')
         case 'Numbr_Literal':
             modify_node.value = look_ahead[0]
-            modify_node.data_type = "Numbr"
             matchc('Numbr_Literal')
         case 'Noob_Literal':
             modify_node.value = look_ahead[0]
-            modify_node.data_type = "Noob"
             matchc('Noob_Literal')
         case 'Numbar_Literal':
             modify_node.value = look_ahead[0]
-            modify_node.data_type = "Numbar"
             matchc('Numbar_Literal')
         case 'Troof_Literal':
             modify_node.value = look_ahead[0]
-            modify_node.data_type = "Troof"
             matchc('Troof_Literal')
         case _:
             expr()
