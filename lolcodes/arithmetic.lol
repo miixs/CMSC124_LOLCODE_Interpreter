@@ -1,21 +1,19 @@
 HAI
     WAZZUP
-        I HAS A num ITZ SUM OF 2 AN 3
-        I HAS A num2 ITZ 3
+        I HAS A num ITZ SUM OF WIN AN FAIL
+        I HAS A num2 ITZ SUM OF "1" AN WIN
     BUHBYE
 
-HOW IZ I functionname YR x AN YR y
-VISIBLE x + Y
-WTF?
-OMG B
-VISIBLE "a"
-
-OMGWTF
-VISIBLE "OMGWTF"
-OIC
-IF U SAY SO
 
 KTHXBYE
+
+
+
+
+
+
+
+
 
 
 
