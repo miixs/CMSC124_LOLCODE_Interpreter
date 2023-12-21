@@ -3,10 +3,14 @@ HAI
         I HAS A num ITZ DIFF OF 3.14 AN 2
         I HAS A str ITZ "3.14 - 2 is "
         I HAS A temp
+	I HAS A var ITZ SMOOSH "a" AN "b"
+	I HAS A var2 ITZ ALL OF 1 AN 2 MKAY
     BUHBYE
 
     num IS NOW A YARN
-    temp ITZ SMOOSH str AN num
+    temp R SMOOSH str AN num
     VISIBLE temp BTW hi
 
 KTHXBYE
+
+

@@ -46,6 +46,7 @@ def func_codeblock():
     datasection()
     func_codesection()
 
+
 def datasection():
     if look_ahead[0] == 'WAZZUP':
         matcht('WAZZUP')
@@ -54,20 +55,24 @@ def datasection():
 
 
 def var_declare():
+    global modify_node
     if look_ahead[0] == 'I HAS A':
         matcht('I HAS A')
         # Symbol Table PART 2 : Syntax Analysis -- determine the value of identifier from syntax
         # When an Identifier is encountered in the analysis, find it in the symbol table and modify its value accordingly
-        global modify_node
-        st_ident = look_ahead[0]
-        head = GetSymTableHead()
-        modify_node = head.lookup_symbol(st_ident)
-        matchc('Identifier')
+        if look_ahead[1] == 'Identifier':
+            head = GetSymTableHead()
+            st_ident = look_ahead[0]
+            modify_node = head.lookup_symbol(st_ident)
+            modify_node.data_type = "Noob"
+            matchc('Identifier')
+        else:
+            matchc('Identifier')
         if look_ahead[0] == 'ITZ':
             matcht('ITZ')
             argument()
         var_declare()
-    
+
 
 def func_codesection():
     while look_ahead[0] != 'IF U SAY SO':
@@ -87,7 +92,7 @@ def func_codesection():
             case 'Typecast_Operation':
                 typecast()
             case 'Identifier':
-                assignment() # MIGHT BE BUGGY
+                assignment()  # MIGHT BE BUGGY
             case 'Start_Function_Statement':
                 define_func()
             case 'Arithmetic_Operation':
@@ -112,6 +117,7 @@ def func_codesection():
             #     raise StopExecution('an excess/unknown command')
         func_codesection()
 
+
 def codesection():
     # literal()
     while look_ahead[0] != 'KTHXBYE':
@@ -131,7 +137,7 @@ def codesection():
             case 'Typecast_Operation':
                 typecast()
             case 'Identifier':
-                assignment() # MIGHT BE BUGGY
+                assignment()  # MIGHT BE BUGGY
             case 'Start_Function_Statement':
                 define_func()
             case 'Arithmetic_Operation':
@@ -166,6 +172,7 @@ def literal():
         case _:
             raise StopExecution(f'missing literal')
 
+
 def typecast():
     if look_ahead[0] == 'MAEK':
         matcht('MAEK')
@@ -177,8 +184,8 @@ def typecast():
             matchc('Type_Literal')
         elif look_ahead[1] == 'Identifier':
             raise StopExecution('missing an A')
-        
-    
+
+
 def assignment():
     global modify_node
     st_ident = look_ahead[0]
@@ -203,6 +210,7 @@ def argument():
             modify_node.value = modify_node.value + id.value
             matchc('Identifier')
         case 'Yarn_Literal':
+            modify_node.data_type = "Yarn"
             if modify_node.name == "IT":
                 modify_node.value = modify_node.value + look_ahead[0][1:-1]
             else:
@@ -210,19 +218,24 @@ def argument():
             matchc('Yarn_Literal')
         case 'Numbr_Literal':
             modify_node.value = look_ahead[0]
+            modify_node.data_type = "Numbr"
             matchc('Numbr_Literal')
         case 'Noob_Literal':
             modify_node.value = look_ahead[0]
+            modify_node.data_type = "Noob"
             matchc('Noob_Literal')
         case 'Numbar_Literal':
             modify_node.value = look_ahead[0]
+            modify_node.data_type = "Numbar"
             matchc('Numbar_Literal')
         case 'Troof_Literal':
             modify_node.value = look_ahead[0]
+            modify_node.data_type = "Troof"
             matchc('Troof_Literal')
         case _:
             expr()
-        
+
+
 def expr():
     match look_ahead[1]:
         case 'Arithmetic_Operation':
@@ -233,9 +246,12 @@ def expr():
             comparison_op()
         case 'Relational_Operation':
             relational_op()
+        case 'Concatenation':
+            concat()
+        case 'Multiple_Arity_Boolean':
+            multiple_arity_boolean()
         case _:
             raise StopExecution(f'missing an argument')
-        
 
 
 def arithmetic_op():
@@ -245,6 +261,7 @@ def arithmetic_op():
     argument()
     if look_ahead[0] == 'O RLY?':
         if_then()
+
 
 def boolean_op():
     if look_ahead[0] == 'NOT':
@@ -258,6 +275,7 @@ def boolean_op():
     if look_ahead[0] == 'O RLY?':
         if_then()
 
+
 def comparison_op():
     matcht(look_ahead[0])
     argument()
@@ -266,6 +284,7 @@ def comparison_op():
 
     if look_ahead[0] == 'O RLY?':
         if_then()
+
 
 def relational_op():
     matcht(look_ahead[0])
@@ -284,6 +303,7 @@ def relational_op():
     if look_ahead[0] == 'O RLY?':
         if_then()
 
+
 def multi_arity():
     argument()
     if look_ahead[0] == 'AN':
@@ -291,7 +311,7 @@ def multi_arity():
         multi_arity()
     elif look_ahead[1] == 'Identifier':
         raise StopExecution('missing an AN')
-    
+
 
 def multiple_arity_args():
     matcht('YR')
@@ -304,9 +324,8 @@ def multiple_arity_args():
 
 
 def concat():
-    if look_ahead[0] == 'SMOOSH':
-        matcht('SMOOSH')
-        multi_arity()
+    matcht('SMOOSH')
+    multi_arity()
 
 
 def allof():
@@ -328,12 +347,13 @@ def multiple_arity_boolean():
         allof()
 
 
-def output(): #print
+def output():  # print
     if look_ahead[0] == 'VISIBLE':
         matcht('VISIBLE')
         print_output()
 
-def print_output(): #print_arg
+
+def print_output():  # print_arg
     global modify_node
     head = GetSymTableHead()
     modify_node = head.lookup_symbol("IT")
@@ -448,6 +468,7 @@ def function_call():
         define_func()
         func_args()
         matcht('MKAY')
+
 
 def func_args():
     func_codesection()

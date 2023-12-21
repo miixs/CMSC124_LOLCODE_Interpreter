@@ -1,21 +1,23 @@
 class Symbol_Table_Node:
-    def __init__(self, name, value):
+    def __init__(self, name):
         self.name = name
-        self.value = value
+        self.value = ""
+        self.data_type = ""
         self.next = None
+
 
 class Symbol_Table:
     def __init__(self):
         self.head = None
-    
+
     # Insert key-value pair to the linked list
-    def insert_symbol(self, name, value):
+    def insert_symbol(self, name):
         if self.duplicate_sym(name):
             return
-        new_node = Symbol_Table_Node(name, value)
+        new_node = Symbol_Table_Node(name)
         new_node.next = self.head
         self.head = new_node
-    
+
     def duplicate_sym(self, name):
         current_node = self.head
         while current_node:
@@ -32,14 +34,15 @@ class Symbol_Table:
                 return current_node
             current_node = current_node.next
         return None
-    
+
     # Display Table in Terminal
     def display_table(self):
         current_node = self.head
         print("--------Symbol Table-----------")
-        print("{:<15} {:<10}".format("Name", "Value"))
+        print("{:<15} {:<15} {:<10}".format("Name", "Data Type", "Value"))
         print("-" * 25)
         while current_node:
-            print("{:<15} {:<10}".format(current_node.name, current_node.value))
+            print("{:<15} {:<15} {:<10}".format(
+                current_node.name, current_node.data_type, current_node.value))
             current_node = current_node.next
         print("-------------------------------\n")
