@@ -105,6 +105,7 @@ def show_lexemes(lexemes):
 def show_symtable(symtable):
     text_widgets[2].delete(1.0, tk.END)
     show_node = symtable.head
+    text_widgets[2].insert(tk.END, show_node.value)
 
     # show in gui all the nodes in symbol table
 
