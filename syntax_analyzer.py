@@ -69,15 +69,6 @@ def GetSymTableHead():
     return symtable
 
 
-def multi_arity():
-    argument()
-    if look_ahead[0] == 'AN':
-        matcht('AN')
-        multi_arity()
-    elif look_ahead[1] == 'Identifier':
-        raise StopExecution('missing an AN')
-
-
 def multiple_arity_args():
     matcht('YR')
     argument()
@@ -137,6 +128,13 @@ def ImplicitArgToTroof(arg):
             return ('WIN', 'Troof')
     else:
         return arg
+
+
+def ImplicitArgToYarn(arg):
+    if arg[1] == "Noob":
+        return ('', 'Yarn')
+    else:
+        return (str(arg[0]), 'Yarn')
 
 
 # ====================================== FUNCITONS FOR ABSTRACTIONS ====================================
@@ -500,28 +498,44 @@ def relational_op(comparison_operation, arg1):
                 'WIN', 'Troof') if arg1[0] != arg2[0] and arg1[0] < arg2[0] else ('FAIL', 'Troof')
 
 
+def multi_arity(mode):
+    arg = ImplicitArgToYarn(
+        argument()) if mode == 'concat' else ImplicitArgToTroof(argument())
+    print("arg", arg)
+    if look_ahead[0] == 'AN':
+        matcht('AN')
+        arg_addtl = multi_arity(mode)
+        match mode:
+            case 'concat':
+                return arg[0] + arg_addtl[0]
+            case 'allof':
+                return 'WIN' if arg[0] == arg_addtl[0] == 'WIN' else 'FAIL'
+            case 'anyof':
+                return 'WIN' if 'WIN' in [arg[0], arg_addtl[0]] else 'FAIL'
+
+    elif look_ahead[1] == 'Identifier':
+        raise StopExecution('missing an AN')
+
+    return arg
+
+
 def concat():
     matcht('SMOOSH')
-    multi_arity()
+    value = multi_arity('concat')
+    return (value, 'Yarn')
 
 
 def multiple_arity_boolean():
     if look_ahead[0] == 'ANY OF':
-        anyof()
+        matcht('ANY OF')
+        value = multi_arity('anyof')
+        matcht('MKAY')
     elif look_ahead[0] == 'ALL OF':
-        allof()
+        matcht('ALL OF')
+        value = multi_arity('allof')
+        matcht('MKAY')
 
-
-def allof():
-    matcht('ALL OF')
-    multi_arity()
-    matcht('MKAY')
-
-
-def anyof():
-    matcht('ANY OF')
-    multi_arity()
-    matcht('MKAY')
+    return (value, 'Troof')
 
 
 def output():  # print
