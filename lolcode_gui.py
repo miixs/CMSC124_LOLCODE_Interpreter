@@ -26,11 +26,6 @@ def show_errors_syntax(token):
         tk.END, f"\tError in line: {token[0][2]}\n\t   --> {token[0][0]}\n\tMight be {token[1]}")
 
 
-def update_button_width():
-    button_width = root.winfo_width() // 10  # Adjust the factor as needed
-    run_button.config(width=button_width)
-
-
 def run_program(filename):
     lexemes = Lexical_Analyzer(filename)
     symtable = Symbol_Table()
@@ -57,6 +52,7 @@ def run_program(filename):
         show_lexemes(lexemes)
         show_success()
         symtable.display_table()
+        show_symtable(symtable)
     else:
         handle_errors_syntax(isParsed)
 
@@ -104,6 +100,14 @@ def show_lexemes(lexemes):
         print_token = "{:<15} {:<25} \n".format(
             lexeme, classification)
         text_widgets[1].insert(tk.END, print_token)
+
+
+def show_symtable(symtable):
+    text_widgets[2].delete(1.0, tk.END)
+    show_node = symtable.head
+    text_widgets[2].insert(tk.END, show_node.value)
+
+    # show in gui all the nodes in symbol table
 
 
 def handle_errors_lexeme(lexemes):
@@ -182,35 +186,29 @@ menubar.add_cascade(
     menu=help_menu
 )
 
-# Create a header frame
+# app title
 header_frame = tk.Frame(root)
 header_frame.grid(row=0, column=0, columnspan=1, pady=10)
-
-# Create a header label
 header_label = tk.Label(header_frame, text=filename)
 header_label.grid(row=0, column=0, columnspan=1, pady=10)
 
-# Create a header frame
+# source code
 src_frame = tk.Frame(root)
 src_frame.grid(row=0, column=0, columnspan=1, pady=10)
-
-# Create a header label
 src_label = tk.Label(src_frame, text="Source Code")
 src_label.grid(row=0, column=0, columnspan=1, pady=10)
 
-# Create a header frame
+# lexemes
 lexemes_frame = tk.Frame(root)
 lexemes_frame.grid(row=0, column=1, columnspan=1, pady=10)
 lexemes_label = tk.Label(lexemes_frame, text="Lexemes")
 lexemes_label.grid(row=0, column=1, columnspan=1, pady=10)
 
-# # Create a header frame
-# symboltable_frame = tk.Frame(root)
-# symboltable_frame.grid(row=0, column=2, columnspan=1, pady=10)
-
-# # Create a header label
-# symboltable_label = tk.Label(symboltable_frame, text="Symbol Table")
-# symboltable_label.grid(row=0, column=2, columnspan=1, pady=10)
+# symbol table
+symboltable_frame = tk.Frame(root)
+symboltable_frame.grid(row=0, column=2, columnspan=1, pady=10)
+symboltable_label = tk.Label(symboltable_frame, text="Symbol Table")
+symboltable_label.grid(row=0, column=2, columnspan=1, pady=10)
 
 # Create an "Open File" button in the same line
 # open_button = tk.Button(header_frame, text="Open File", command=open_file)
@@ -218,22 +216,22 @@ lexemes_label.grid(row=0, column=1, columnspan=1, pady=10)
 
 # three text fields in one row
 text_widgets = []
-for i in range(2):
+for i in range(3):
     if i == 0:
         text_widget = scrolledtext.ScrolledText(
             root, wrap="word", width=40, height=20)
-        text_widget.grid(row=1, column=i, padx=10, pady=10)
+        text_widget.grid(row=1, column=i, padx=5, pady=10)
         text_widgets.append(text_widget)
     else:
         text_widget = scrolledtext.ScrolledText(
             root, wrap="word", width=40, height=20)
-        text_widget.grid(row=1, column=i, padx=10, pady=10)
+        text_widget.grid(row=1, column=i, padx=5, pady=10)
         text_widgets.append(text_widget)
 
 # Create a "Save" button to save the edited content
 run_button = tk.Button(
     root, text="ANALYZE", command=save_file)
-run_button.grid(row=2, column=0, columnspan=2, padx=10, pady=10)
+run_button.grid(row=2, column=0, columnspan=3, stick='ew', padx=30, pady=10)
 
 Desired_font = font.Font(
     family="Arial",
@@ -245,9 +243,8 @@ gui_output = tk.Text(root, wrap='word', width=87, height=10)
 gui_output.grid(row=3, columnspan=3, padx=10, pady=20)
 
 # Run the Tkinter event loop
-root.bind("<Configure>", lambda event: update_button_width())
-update_button_width()
 src_label.configure(font=Desired_font)
 lexemes_label.configure(font=Desired_font)
+symboltable_label.configure(font=Desired_font)
 text_widgets
 root.mainloop()
