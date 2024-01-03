@@ -79,7 +79,7 @@ class Lexical_Analyzer:
             (r'-?[1-9]*0?\.[0-9]+', 'Numbar_Literal'),
             (r'-?0|[1-9]+[0-9]*', 'Numbr_Literal'),
             (r'\'[^\'"]*\'|"[^\'"]*"', 'Yarn_Literal'),
-            (r'(?<!O)BTW.*', 'Inline_Comment'),
+            (r'((?<!O)BTW.*)', 'Inline_Comment'),
             (r'^\s*OBTW[\s\S]*TLDR\s*$', 'Block_Comment'),
             (r'[a-zA-Z][a-zA-Z0-9\_]*', 'Identifier'),
         ]
