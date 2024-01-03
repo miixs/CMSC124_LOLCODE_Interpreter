@@ -97,6 +97,48 @@ def EditTupleValue(arg_tuple, index, value):
     return arg_tuple
 
 
+# ====================================== IMPLICIT TYPECASTING ==========================================
+
+
+def ImplicitTroofToNumbr(arg):
+    if arg[0] == "WIN":
+        return (1, "Numbr")
+    elif arg[0] == "FAIL":
+        return (0, "Numbr")
+
+
+def ImplicitYarnToNumber(arg):
+    yarn_value = arg[0][1:-1]
+    print("yarnvalue:", yarn_value)
+    try:
+        int_num = int(yarn_value)
+        return (int_num, "Numbr")
+    except:
+        try:
+            float_num = float(yarn_value)
+            return (float_num, "Numbar")
+        except:
+            raise StopExecution(
+                "given YARN cannot be typecasted to NUMBR/NUMBR")
+
+
+def ImplicitArgToTroof(arg):
+    if arg[1] == "Noob":
+        return ('FAIL', 'Troof')
+    elif arg[1] in ['Numbr', 'Numbar']:
+        if arg[0] > 0:
+            return ('WIN', 'Troof')
+        else:
+            return ('FAIL', 'Troof')
+    elif arg[1] == "Yarn":
+        if arg[0] == "" or arg[0] == '':
+            return ('FAIL', 'Troof')
+        else:
+            return ('WIN', 'Troof')
+    else:
+        return arg
+
+
 # ====================================== FUNCITONS FOR ABSTRACTIONS ====================================
 
 
@@ -133,8 +175,9 @@ def var_declare():
             matchc('Identifier')
         if look_ahead[0] == 'ITZ':
             matcht('ITZ')
-            modify_node.data_type = AssignDataType(look_ahead[1])
-            argument()
+            value, data_type = argument()
+            modify_node.value = value
+            modify_node.data_type = data_type
         var_declare()
 
 
@@ -268,215 +311,158 @@ def assignment():
 
 
 def argument():
+    argument_val = look_ahead[0]
     match look_ahead[1]:
         case 'Identifier':
-            # [SYMBOL TABLE] If identifier, look for the value of identifier -- this is in the case of IT, usually
-            id = symtable.lookup_symbol(look_ahead[0])
-            modify_node.value = modify_node.value + id.value
             matchc('Identifier')
+            # [SYMBOL TABLE] If identifier, look for the value of identifier -- this is in the case of IT, usually
+            id = symtable.lookup_symbol(argument_val)
+            return (id.value, id.data_type)
         case 'Yarn_Literal':
+            matchc('Yarn_Literal')
             if modify_node.name == "IT":
                 modify_node.value = modify_node.value + look_ahead[0][1:-1]
             else:
-                modify_node.value = look_ahead[0][1:-1]
-            matchc('Yarn_Literal')
+                return (argument_val[1:-1], "Yarn")
         case 'Numbr_Literal':
-            modify_node.value = look_ahead[0]
             matchc('Numbr_Literal')
+            return (argument_val, "Numbr")
         case 'Noob_Literal':
-            modify_node.value = look_ahead[0]
             matchc('Noob_Literal')
+            return (argument_val, "Noob")
         case 'Numbar_Literal':
-            modify_node.value = look_ahead[0]
             matchc('Numbar_Literal')
+            return (argument_val, 'Numbar')
         case 'Troof_Literal':
-            modify_node.value = look_ahead[0]
             matchc('Troof_Literal')
+            return (argument_val, 'Troof')
         case _:
-            expr()
+            return expr()
 
 
 def expr():
     match look_ahead[1]:
         case 'Arithmetic_Operation':
-            arithmetic_op()
+            return (arithmetic_op())
         case 'Boolean_Operation':
-            boolean_op()
+            return (boolean_op())
         case 'Comparison_Operation':
-            comparison_op()
+            return (comparison_op())
         case 'Relational_Operation':
-            relational_op()
+            return (relational_op())
         case 'Concatenation':
-            concat()
+            return (concat())
         case 'Multiple_Arity_Boolean':
-            multiple_arity_boolean()
+            return (multiple_arity_boolean())
         case _:
             raise StopExecution(f'missing an argument')
-
-
-def ImplicitTroofToNumbr(arg):
-    if arg[0] == "WIN":
-        return (1, "Numbr_Literal", arg[2])
-    elif arg[0] == "FAIL":
-        return (0, "Numbr_Literal", arg[2])
-
-
-def ImplicitYarnToNumber(arg):
-    yarn_value = arg[0][1:-1]
-    print("yarnvalue:", yarn_value)
-    try:
-        int_num = int(yarn_value)
-        return (int_num, "Numbr_Literal", arg[2])
-    except:
-        try:
-            float_num = float(yarn_value)
-            return (float_num, "Numbar_Literal", arg[2])
-        except:
-            raise StopExecution(
-                "given YARN cannot be typecasted to NUMBR/NUMBR")
 
 
 def arithmetic_op():
     arithmetic_operation = look_ahead[0]
     matcht(look_ahead[0])
-    arg1 = look_ahead
-    argument()
+    arg1 = argument()
     matcht('AN')
-    arg2 = look_ahead
-    argument()
-    print("arg1", arg1)
+    arg2 = argument()
 
     # implicit typecast for <TROOF> TO <NUMBR>
-    if AssignDataType(arg1[1]) == "Troof":
+    if arg1[1] == "Troof":
         arg1 = ImplicitTroofToNumbr(arg1)
-    if AssignDataType(arg2[1]) == "Troof":
+    if arg2[1] == "Troof":
         arg2 = ImplicitTroofToNumbr(arg2)
 
     # implicit typecast for <YARN> TO <NUMBR>
-    if AssignDataType(arg1[1]) == "Yarn":
+    if arg1[1] == "Yarn":
         arg1 = ImplicitYarnToNumber(arg1)
-    if AssignDataType(arg2[1]) == "Yarn":
+    if arg2[1] == "Yarn":
         arg2 = ImplicitYarnToNumber(arg2)
 
-    if AssignDataType(arg1[1]) not in ['Numbr', 'Numbar']:
+    if arg1[1] not in ['Numbr', 'Numbar']:
         raise StopExecution("have given an invalid argument previously")
 
     match arithmetic_operation:
         case 'SUM OF':
-            modify_node.value = arg1[0] + arg2[0]
+            value = arg1[0] + arg2[0]
         case 'DIFF OF':
-            modify_node.value = arg1[0] - arg2[0]
+            value = arg1[0] - arg2[0]
         case 'PRODUKT OF':
-            modify_node.value = arg1[0] * arg2[0]
+            value = arg1[0] * arg2[0]
         case 'QUOSHUNT OF':
-            modify_node.value = arg1[0] / arg2[0]
+            value = arg1[0] / arg2[0]
         case 'MOD OF':
-            modify_node.value = arg1[0] % arg2[0]
+            value = arg1[0] % arg2[0]
         case 'BIGGR OF':
-            modify_node.value = arg1[0] if arg1[0] > arg2[0] else arg2[0]
+            value = arg1[0] if arg1[0] > arg2[0] else arg2[0]
         case 'SMALLR OF':
-            modify_node.value = arg1[0] if arg1[0] < arg2[0] else arg2[0]
+            value = arg1[0] if arg1[0] < arg2[0] else arg2[0]
 
-    modify_node.data_type = 'Numbar_Literal' if "Numbar_Literal" in [
-        arg1[1], arg2[1]] else 'Numbr_Literal'
+    data_type = 'Numbar' if "Numbar" in [
+        arg1[1], arg2[1]] else 'Numbr'
 
-    if look_ahead[0] == 'O RLY?':
-        if_then()
-
-
-def ImplicitArgToTroof(arg):
-    if AssignDataType(arg[1]) == "Noob":
-        return ('FAIL', 'Troof_Literal', arg[2])
-    elif AssignDataType(arg[1]) in ['Numbr', 'Numbar']:
-        if arg[0] > 0:
-            return ('WIN', 'Troof_Literal', arg[2])
-        else:
-            return ('FAIL', 'Troof_Literal', arg[2])
-    elif AssignDataType(arg[1]) == "Yarn":
-        if arg[0] == "" or arg[0] == '':
-            return ('FAIL', 'Troof_Literal', arg[2])
-        else:
-            return ('WIN', 'Troof_Literal', arg[2])
-    else:
-        return arg
+    print("value:", value)
+    return (value, data_type)
 
 
 def boolean_op():
     if look_ahead[0] == 'NOT':
         matcht('NOT')
-        arg = look_ahead
-        argument()
-
-        arg = ImplicitArgToTroof(arg)
+        arg = ImplicitArgToTroof(argument())
 
         match arg[0]:
             case 'FAIL':
-                modify_node.value = 'WIN'
+                return ('WIN', 'Troof')
             case 'WIN':
-                modify_node.value = 'FAIL'
+                return ('FAIL', 'Troof')
 
-        if AssignDataType(arg[1]) != 'Troof':
+        if arg[1] != 'Troof':
             raise StopExecution(
                 "that there was given an invalid argument previously")
 
     else:
         boolean_operation = look_ahead[0]
         matcht(look_ahead[0])
-        arg1 = look_ahead
-        argument()
+        arg1 = argument()
         matcht('AN')
-        arg2 = look_ahead
-        argument()
+        arg2 = argument()
 
         arg1 = ImplicitArgToTroof(arg1)
         arg2 = ImplicitArgToTroof(arg2)
 
         match boolean_operation:
             case 'BOTH OF':
-                modify_node.value = 'WIN' if (
-                    arg1[0] == arg2[0] == 'WIN') else 'FAIL'
+                return (('WIN', 'Troof') if (
+                    arg1[0] == arg2[0] == 'WIN') else ('FAIL', 'Troof'))
             case 'EITHER OF':
-                modify_node.value = 'WIN' if (
-                    arg1[0] == 'WIN' or arg2[0] == 'WIN') else 'FAIL'
+                return (('WIN', 'Troof') if (
+                    arg1[0] == 'WIN' or arg2[0] == 'WIN') else ('FAIL', 'Troof'))
             case 'WON OF':
-                modify_node.value = 'WIN' if (
-                    arg1[0] == 'WIN' or arg2[0] == 'WIN') else 'FAIL'
-                if (arg1[0] == arg2[0] == 'WIN'):
-                    modify_node.value = 'FAIL'
+                return (('WIN', 'Troof') if (arg1[0] != arg2[0]) else ('FAIL', 'Troof'))
 
-        if AssignDataType(arg1[1]) != 'Troof' or AssignDataType(arg2[1]) != 'Troof':
+        if arg1[1] != 'Troof' or arg2[1] != 'Troof':
             raise StopExecution(
                 "that there was given an invalid argument previously")
-
-    if look_ahead[0] == 'O RLY?':
-        if_then()
 
 
 def comparison_op():
     comparison_operation = look_ahead[0]
     matcht(look_ahead[0])
-    arg1 = look_ahead
-    argument()
+    arg1 = argument()
     matcht('AN')
     if look_ahead[0] in ['BIGGR OF', 'SMALLR OF']:
         relational_op(comparison_operation, arg1)
 
     else:
-        arg2 = look_ahead
-        argument()
+        arg2 = argument()
         # insert implicit typecasting before error msg
-        if AssignDataType(arg1[1]) != AssignDataType(arg2[1]) or (AssignDataType(arg1[1]) not in ['Numbr', 'Numbar']):
+        if arg1[1] != arg2[1] or (arg1[1] not in ['Numbr', 'Numbar']):
             raise StopExecution(
                 "that the arguments given before are not both NUMBRs/NUMBARs")
 
         match comparison_operation:
             case 'BOTH SAEM':
-                modify_node.value = 'WIN' if arg1[0] == arg2[0] else 'FAIL'
+                return ('WIN', 'Troof') if arg1[0] == arg2[0] else ('FAIL', 'Troof')
             case 'DIFFRINT':
-                modify_node.value = 'FAIL' if arg1[0] == arg2[0] else 'WIN'
-
-        if look_ahead[0] == 'O RLY?':
-            if_then()
+                return ('FAIL', 'Troof') if arg1[0] == arg2[0] else ('WIN', 'Troof')
 
 
 def relational_op(comparison_operation, arg1):
@@ -486,34 +472,32 @@ def relational_op(comparison_operation, arg1):
     elif look_ahead[0] == 'SMALLR OF':
         matcht('SMALLR OF')
 
-    arg1_v2 = look_ahead
-    argument()
+    arg1_v2 = argument()
     matcht('AN')
 
-    arg2 = look_ahead
-    argument()
+    arg2 = argument()
 
-    if AssignDataType(arg1_v2[1]) != AssignDataType(arg2[1]) or AssignDataType(arg1_v2[1]) not in ['Numbr', 'Numbar']:
+    if arg1_v2[1] != arg2[1] or arg1_v2[1] not in ['Numbr', 'Numbar']:
         raise StopExecution(
             "that the arguments given before are not both NUMBRs/NUMBARs")
     if arg1 != arg1_v2:
-        print(arg1, arg1_v2)
-        print("asd", AssignDataType(arg1_v2[1]), AssignDataType(arg2[1]))
+        print("asd", arg1, arg1_v2)
         raise StopExecution('wrong use of parameters: <x> <x> <y>')
 
     print("asdasd", comparison_operation, relational_operation)
     match (comparison_operation, relational_operation):
         case ('BOTH SAEM', 'BIGGR OF'):
-            modify_node.value = 'WIN' if arg1[0] == arg2[0] and arg1[0] > arg2[0] else 'FAIL'
+            return (
+                'WIN', 'Troof') if arg1[0] == arg2[0] and arg1[0] > arg2[0] else ('FAIL', 'Troof')
         case ('BOTH SAEM', 'SMALLR OF'):
-            modify_node.value = 'WIN' if arg1[0] == arg2[0] and arg1[0] < arg2[0] else 'FAIL'
+            return (
+                'WIN', 'Troof') if arg1[0] == arg2[0] and arg1[0] < arg2[0] else ('FAIL', 'Troof')
         case ('DIFFRINT', 'BIGGR OF'):
-            modify_node.value = 'WIN' if arg1[0] != arg2[0] and arg1[0] > arg2[0] else 'FAIL'
+            return (
+                'WIN', 'Troof') if arg1[0] != arg2[0] and arg1[0] > arg2[0] else ('FAIL', 'Troof')
         case ('DIFFRINT', 'SMALLR OF'):
-            modify_node.value = 'WIN' if arg1[0] != arg2[0] and arg1[0] < arg2[0] else 'FAIL'
-
-    if look_ahead[0] == 'O RLY?':
-        if_then()
+            return (
+                'WIN', 'Troof') if arg1[0] != arg2[0] and arg1[0] < arg2[0] else ('FAIL', 'Troof')
 
 
 def concat():
