@@ -37,7 +37,110 @@ def matchc(classification):
         raise StopExecution(f'missing a/an {classification}')
 
 
+# ====================================== HELPER FUNCTIONS =========================================
+
+def AssignDataType(classification):
+    match classification:
+        case 'Yarn_Literal':
+            return 'Yarn'
+        case 'Numbr_Literal':
+            return 'Numbr'
+        case 'Noob_Literal':
+            return 'Noob'
+        case 'Numbar_Literal':
+            return 'Numbar'
+        case 'Troof_Literal':
+            return 'Troof'
+        case 'Arithmetic_Operation':
+            return 'Numbr'
+        case 'Boolean_Operation':
+            return 'Troof'
+        case 'Comparison_Operation':
+            return 'Troof'
+        case 'Relational_Operation':
+            return 'Troof'
+        case 'Concatenation':
+            return 'Yarn'
+        case 'Multiple_Arity_Boolean':
+            return 'Troof'
+
+
+def GetSymTableHead():
+    global symtable
+    return symtable
+
+
+def multiple_arity_args():
+    matcht('YR')
+    argument()
+    if look_ahead[0] == 'AN':
+        matcht('AN')
+        multiple_arity_args()
+    elif look_ahead[1] == 'Identifier':
+        raise StopExecution('missing an AN')
+
+
+def EditTupleValue(arg_tuple, index, value):
+    list_form = list(arg_tuple)
+    list_form[index] = value
+    print("here:", type(list_form[index]), type(value))
+    arg_tuple = tuple(list_form)
+
+    return arg_tuple
+
+
+# ====================================== IMPLICIT TYPECASTING ==========================================
+
+
+def ImplicitTroofToNumbr(arg):
+    if arg[0] == "WIN":
+        return (1, "Numbr")
+    elif arg[0] == "FAIL":
+        return (0, "Numbr")
+
+
+def ImplicitYarnToNumber(arg):
+    yarn_value = arg[0][1:-1]
+    print("yarnvalue:", yarn_value)
+    try:
+        int_num = int(yarn_value)
+        return (int_num, "Numbr")
+    except:
+        try:
+            float_num = float(yarn_value)
+            return (float_num, "Numbar")
+        except:
+            raise StopExecution(
+                "given YARN cannot be typecasted to NUMBR/NUMBR")
+
+
+def ImplicitArgToTroof(arg):
+    if arg[1] == "Noob":
+        return ('FAIL', 'Troof')
+    elif arg[1] in ['Numbr', 'Numbar']:
+        if arg[0] > 0:
+            return ('WIN', 'Troof')
+        else:
+            return ('FAIL', 'Troof')
+    elif arg[1] == "Yarn":
+        if arg[0] == "" or arg[0] == '':
+            return ('FAIL', 'Troof')
+        else:
+            return ('WIN', 'Troof')
+    else:
+        return arg
+
+
+def ImplicitArgToYarn(arg):
+    if arg[1] == "Noob":
+        return ('', 'Yarn')
+    else:
+        return (str(arg[0]), 'Yarn')
+
+
 # ====================================== FUNCITONS FOR ABSTRACTIONS ====================================
+
+
 def codeblock():
     datasection()
     codesection()
@@ -71,7 +174,9 @@ def var_declare():
             matchc('Identifier')
         if look_ahead[0] == 'ITZ':
             matcht('ITZ')
-            argument()
+            value, data_type = argument()
+            modify_node.value = value
+            modify_node.data_type = data_type
         var_declare()
 
 
@@ -243,174 +348,240 @@ def assignment():
         matchc('Type_Literal')
     elif look_ahead[0] == 'R':
         matcht('R')
+        modify_node.data_type = AssignDataType(look_ahead[1])
         argument()
     else:
         raise StopExecution('hanging identifier before')
 
 
 def argument():
+    argument_val = look_ahead[0]
     match look_ahead[1]:
         case 'Identifier':
-            # [SYMBOL TABLE] If identifier, look for the value of identifier -- this is in the case of IT, usually
-            id = symtable.lookup_symbol(look_ahead[0])
-            args.append(id.value)
-            modify_node.value = modify_node.value + id.value
             matchc('Identifier')
+            # [SYMBOL TABLE] If identifier, look for the value of identifier -- this is in the case of IT, usually
+            id = symtable.lookup_symbol(argument_val)
+            return (id.value, id.data_type)
         case 'Yarn_Literal':
-            args.append(look_ahead[0])
-            modify_node.data_type = "Yarn"
+            matchc('Yarn_Literal')
             if modify_node.name == "IT":
                 modify_node.value = modify_node.value + look_ahead[0][1:-1]
             else:
-                modify_node.value = look_ahead[0][1:-1]
-            matchc('Yarn_Literal')
+                return (argument_val[1:-1], "Yarn")
         case 'Numbr_Literal':
-            args.append(look_ahead[0])
-            if modify_node.name == "IT":
-                modify_node.value = modify_node.value + look_ahead[0]
-            else:
-                modify_node.value = look_ahead[0]
-                modify_node.data_type = "Numbr"
             matchc('Numbr_Literal')
+            return (argument_val, "Numbr")
         case 'Noob_Literal':
-            args.append(look_ahead[0])
-            if modify_node.name == "IT":
-                modify_node.value = modify_node.value + look_ahead[0]
-            else:
-                modify_node.value = look_ahead[0]
-                modify_node.data_type = "Noob"
             matchc('Noob_Literal')
+            return (argument_val, "Noob")
         case 'Numbar_Literal':
-            args.append(look_ahead[0])
-            if modify_node.name == "IT":
-                modify_node.value = modify_node.value + look_ahead[0]
-            else:
-                modify_node.value = look_ahead[0]
-                modify_node.data_type = "Numbar"
             matchc('Numbar_Literal')
+            return (argument_val, 'Numbar')
         case 'Troof_Literal':
-            args.append(look_ahead[0])
-            if modify_node.name == "IT":
-                modify_node.value = modify_node.value + look_ahead[0]
-            else:
-                modify_node.value = look_ahead[0]
-                modify_node.data_type = "Troof"
             matchc('Troof_Literal')
+            return (argument_val, 'Troof')
         case _:
-            expr()
+            return expr()
 
 
 def expr():
     match look_ahead[1]:
         case 'Arithmetic_Operation':
-            arithmetic_op()
+            return (arithmetic_op())
         case 'Boolean_Operation':
-            boolean_op()
+            return (boolean_op())
         case 'Comparison_Operation':
-            comparison_op()
-            return 'comparison'
+            return (comparison_op())
         case 'Relational_Operation':
-            relational_op()
+            return (relational_op())
         case 'Concatenation':
-            concat()
+            return (concat())
         case 'Multiple_Arity_Boolean':
-            multiple_arity_boolean()
+            return (multiple_arity_boolean())
         case _:
             raise StopExecution(f'missing an argument')
 
 
 def arithmetic_op():
+    arithmetic_operation = look_ahead[0]
     matcht(look_ahead[0])
-    argument()
+    arg1 = argument()
     matcht('AN')
-    argument()
-    if look_ahead[0] == 'O RLY?':
-        if_then()
+    arg2 = argument()
+
+    # implicit typecast for <TROOF> TO <NUMBR>
+    if arg1[1] == "Troof":
+        arg1 = ImplicitTroofToNumbr(arg1)
+    if arg2[1] == "Troof":
+        arg2 = ImplicitTroofToNumbr(arg2)
+
+    # implicit typecast for <YARN> TO <NUMBR>
+    if arg1[1] == "Yarn":
+        arg1 = ImplicitYarnToNumber(arg1)
+    if arg2[1] == "Yarn":
+        arg2 = ImplicitYarnToNumber(arg2)
+
+    if arg1[1] not in ['Numbr', 'Numbar']:
+        raise StopExecution("have given an invalid argument previously")
+
+    match arithmetic_operation:
+        case 'SUM OF':
+            value = arg1[0] + arg2[0]
+        case 'DIFF OF':
+            value = arg1[0] - arg2[0]
+        case 'PRODUKT OF':
+            value = arg1[0] * arg2[0]
+        case 'QUOSHUNT OF':
+            value = arg1[0] / arg2[0]
+        case 'MOD OF':
+            value = arg1[0] % arg2[0]
+        case 'BIGGR OF':
+            value = arg1[0] if arg1[0] > arg2[0] else arg2[0]
+        case 'SMALLR OF':
+            value = arg1[0] if arg1[0] < arg2[0] else arg2[0]
+
+    data_type = 'Numbar' if "Numbar" in [
+        arg1[1], arg2[1]] else 'Numbr'
+
+    print("value:", value)
+    return (value, data_type)
 
 
 def boolean_op():
     if look_ahead[0] == 'NOT':
         matcht('NOT')
-        argument()
+        arg = ImplicitArgToTroof(argument())
+
+        match arg[0]:
+            case 'FAIL':
+                return ('WIN', 'Troof')
+            case 'WIN':
+                return ('FAIL', 'Troof')
+
+        if arg[1] != 'Troof':
+            raise StopExecution(
+                "that there was given an invalid argument previously")
+
     else:
+        boolean_operation = look_ahead[0]
         matcht(look_ahead[0])
-        argument()
+        arg1 = argument()
         matcht('AN')
-        argument()
-    if look_ahead[0] == 'O RLY?':
-        if_then()
+        arg2 = argument()
+
+        arg1 = ImplicitArgToTroof(arg1)
+        arg2 = ImplicitArgToTroof(arg2)
+
+        match boolean_operation:
+            case 'BOTH OF':
+                return (('WIN', 'Troof') if (
+                    arg1[0] == arg2[0] == 'WIN') else ('FAIL', 'Troof'))
+            case 'EITHER OF':
+                return (('WIN', 'Troof') if (
+                    arg1[0] == 'WIN' or arg2[0] == 'WIN') else ('FAIL', 'Troof'))
+            case 'WON OF':
+                return (('WIN', 'Troof') if (arg1[0] != arg2[0]) else ('FAIL', 'Troof'))
+
+        if arg1[1] != 'Troof' or arg2[1] != 'Troof':
+            raise StopExecution(
+                "that there was given an invalid argument previously")
 
 
 def comparison_op():
+    comparison_operation = look_ahead[0]
     matcht(look_ahead[0])
-    args.clear()
-    argument()
+    arg1 = argument()
     matcht('AN')
-    argument()
+    if look_ahead[0] in ['BIGGR OF', 'SMALLR OF']:
+        relational_op(comparison_operation, arg1)
 
-    if look_ahead[0] == 'O RLY?':
-        if_then()
+    else:
+        arg2 = argument()
+        # insert implicit typecasting before error msg
+        if arg1[1] != arg2[1] or (arg1[1] not in ['Numbr', 'Numbar']):
+            raise StopExecution(
+                "that the arguments given before are not both NUMBRs/NUMBARs")
+
+        match comparison_operation:
+            case 'BOTH SAEM':
+                return ('WIN', 'Troof') if arg1[0] == arg2[0] else ('FAIL', 'Troof')
+            case 'DIFFRINT':
+                return ('FAIL', 'Troof') if arg1[0] == arg2[0] else ('WIN', 'Troof')
 
 
-def relational_op():
-    matcht(look_ahead[0])
-    argument()
-    matcht('AN')
+def relational_op(comparison_operation, arg1):
+    relational_operation = look_ahead[0]
     if look_ahead[0] == 'BIGGR OF':
         matcht('BIGGR OF')
     elif look_ahead[0] == 'SMALLR OF':
         matcht('SMALLR OF')
-    else:
-        raise StopExecution('missing BIGGR/SMALLR OF')
-    argument()
+
+    arg1_v2 = argument()
     matcht('AN')
-    argument()
 
-    if look_ahead[0] == 'O RLY?':
-        if_then()
+    arg2 = argument()
+
+    if arg1_v2[1] != arg2[1] or arg1_v2[1] not in ['Numbr', 'Numbar']:
+        raise StopExecution(
+            "that the arguments given before are not both NUMBRs/NUMBARs")
+    if arg1 != arg1_v2:
+        print("asd", arg1, arg1_v2)
+        raise StopExecution('wrong use of parameters: <x> <x> <y>')
+
+    print("asdasd", comparison_operation, relational_operation)
+    match (comparison_operation, relational_operation):
+        case ('BOTH SAEM', 'BIGGR OF'):
+            return (
+                'WIN', 'Troof') if arg1[0] == arg2[0] and arg1[0] > arg2[0] else ('FAIL', 'Troof')
+        case ('BOTH SAEM', 'SMALLR OF'):
+            return (
+                'WIN', 'Troof') if arg1[0] == arg2[0] and arg1[0] < arg2[0] else ('FAIL', 'Troof')
+        case ('DIFFRINT', 'BIGGR OF'):
+            return (
+                'WIN', 'Troof') if arg1[0] != arg2[0] and arg1[0] > arg2[0] else ('FAIL', 'Troof')
+        case ('DIFFRINT', 'SMALLR OF'):
+            return (
+                'WIN', 'Troof') if arg1[0] != arg2[0] and arg1[0] < arg2[0] else ('FAIL', 'Troof')
 
 
-def multi_arity():
-    argument()
+def multi_arity(mode):
+    arg = ImplicitArgToYarn(
+        argument()) if mode == 'concat' else ImplicitArgToTroof(argument())
+    print("arg", arg)
     if look_ahead[0] == 'AN':
         matcht('AN')
-        multi_arity()
+        arg_addtl = multi_arity(mode)
+        match mode:
+            case 'concat':
+                return arg[0] + arg_addtl[0]
+            case 'allof':
+                return 'WIN' if arg[0] == arg_addtl[0] == 'WIN' else 'FAIL'
+            case 'anyof':
+                return 'WIN' if 'WIN' in [arg[0], arg_addtl[0]] else 'FAIL'
+
     elif look_ahead[1] == 'Identifier':
         raise StopExecution('missing an AN')
 
-
-def multiple_arity_args():
-    matcht('YR')
-    argument()
-    if look_ahead[0] == 'AN':
-        matcht('AN')
-        multiple_arity_args()
-    elif look_ahead[1] == 'Identifier':
-        raise StopExecution('missing an AN')
+    return arg
 
 
 def concat():
     matcht('SMOOSH')
-    multi_arity()
-
-
-def allof():
-    matcht('ALL OF')
-    multi_arity()
-    matcht('MKAY')
-
-
-def anyof():
-    matcht('ANY OF')
-    multi_arity()
-    matcht('MKAY')
+    value = multi_arity('concat')
+    return (value, 'Yarn')
 
 
 def multiple_arity_boolean():
     if look_ahead[0] == 'ANY OF':
-        anyof()
+        matcht('ANY OF')
+        value = multi_arity('anyof')
+        matcht('MKAY')
     elif look_ahead[0] == 'ALL OF':
-        allof()
+        matcht('ALL OF')
+        value = multi_arity('allof')
+        matcht('MKAY')
+
+    return (value, 'Troof')
 
 
 def output():  # print
@@ -562,11 +733,6 @@ def function_call():
 
 def func_args():
     func_codesection()
-
-
-def GetSymTableHead():
-    global symtable
-    return symtable
 
 
 # ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================

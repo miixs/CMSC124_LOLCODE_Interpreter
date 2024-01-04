@@ -1,20 +1,17 @@
 HAI
     WAZZUP
-        I HAS A num ITZ SUM OF 2 AN 3
-        I HAS A num2 ITZ 3
+        BTW variable dec
+        I HAS A monde
+        I HAS A num ITZ 17
+        I HAS A name ITZ "seventeen"
+        I HAS A fnum ITZ 17.0
+        I HAS A flag ITZ WIN
+        
+        I HAS A sum ITZ SUM OF num AN 13
+        I HAS A diff ITZ DIFF OF 3 AN 17
+        I HAS A prod ITZ PRODUKT OF 3 AN 4
+        I HAS A quo ITZ QUOSHUNT OF 4 AN 5
     BUHBYE
-
-HOW IZ I functionname YR x AN YR y
-VISIBLE x + Y
-WTF?
-OMG B
-VISIBLE "a"
-
-OMGWTF
-VISIBLE "OMGWTF"
-OIC
-IF U SAY SO
-
 KTHXBYE
 
 

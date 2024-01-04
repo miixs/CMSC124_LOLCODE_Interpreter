@@ -21,7 +21,6 @@ class Lexical_Analyzer:
             token for token in removed_comments if (token[1] != 'Inline_Comment')]
         self.tokens = removed_comments
 
-
     def tokenize(self):
         line_count = 1
         comment_lines = 0
@@ -49,7 +48,7 @@ class Lexical_Analyzer:
             (r'MAEK', 'Typecast_Operation'),
             (r'A|IS NOW A', 'Type_Indicator'),
             (r'VISIBLE', 'Print_Statement'),
-            (r'\+','Print_Argument'),
+            (r'\+', 'Print_Argument'),
             (r'GIMMEH', 'Input_Statement'),
             (r'O RLY\?', 'Start_If_Else_Statement'),
             (r'YA RLY', 'If_Block'),
@@ -80,7 +79,7 @@ class Lexical_Analyzer:
             (r'-?[1-9]*0?\.[0-9]+', 'Numbar_Literal'),
             (r'-?0|[1-9]+[0-9]*', 'Numbr_Literal'),
             (r'\'[^\'"]*\'|"[^\'"]*"', 'Yarn_Literal'),
-            (r'(?<!O)BTW.*', 'Inline_Comment'),
+            (r'((?<!O)BTW.*)', 'Inline_Comment'),
             (r'^\s*OBTW[\s\S]*TLDR\s*$', 'Block_Comment'),
             (r'[a-zA-Z][a-zA-Z0-9\_]*', 'Identifier'),
         ]
@@ -117,6 +116,10 @@ class Lexical_Analyzer:
                 # remove newline appended by above operation
                 line_count = line_count + comment_lines - 1
             token = match.group(classification)
+            if classification == 'Numbr_Literal':
+                token = int(match.group(classification))
+            if classification == 'Numbar_Literal':
+                token = float(match.group(classification))
             # print("token:" + match.group(classification))
             self.tokens.append((token, classification, line_count))
         print(self.tokens)
