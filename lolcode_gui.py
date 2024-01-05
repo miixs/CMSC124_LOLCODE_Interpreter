@@ -9,7 +9,6 @@ from symbol_table import Symbol_Table
 file_path = ""
 filename = ""
 
-
 def show_success():
     gui_output.insert(
         tk.END, f"\n\tSource code successfully parsed"
@@ -27,6 +26,7 @@ def show_errors_syntax(token):
 
 
 def run_program(filename):
+    isfunc = 0
     lexemes = Lexical_Analyzer(filename)
     symtable = Symbol_Table()
     lexemes.save_tokens()
@@ -41,9 +41,20 @@ def run_program(filename):
 
         match symbol_type:
             case "Identifier":
-                symtable.insert_symbol(symbol_name)
+                if isfunc == 0: # NOT INSIDE FUNCTION
+                    symbol_param = "Actual"
+                    symtable.insert_symbol(symbol_name, symbol_param)
+                else: # INSIDE FUNCTION
+                    symbol_param = "Formal"
+                    symtable.insert_symbol(symbol_name, symbol_param)
             case "Print_Statement":
-                symtable.insert_symbol("IT")
+                symtable.insert_symbol("IT", "Actual")
+            case "Start_Function_Statement":
+                isfunc = 1
+            case "End_Function_Statement":
+                isfunc = 0
+
+
 
     # will only show lexemes if syntax is correct
     isParsed = parse(copy.deepcopy(lexemes), symtable)

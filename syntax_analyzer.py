@@ -4,7 +4,7 @@ tokens = []
 look_ahead = ()
 symtable = Symbol_Table()
 modify_node = ()
-args = []
+functions = []
 
 # ====================================== READING TOKENS ====================================
 
@@ -29,13 +29,17 @@ def matcht(keyword):
 
 def matchc(classification):
     global look_ahead
+    head = GetSymTableHead()
+    idtype = head.lookup_symbol(look_ahead[0])
     print(f'lookahead is here: {look_ahead}')
     if look_ahead[1] == classification:
-        print(f"{classification}: {look_ahead[0]} found")
+        if idtype != None:
+            print(f"{classification}: {look_ahead[0]} found of type {idtype.type}")
+        else:
+            print(f"{classification}: {look_ahead[0]} found")
         look_ahead = tokens.pop(0)
     else:
         raise StopExecution(f'missing a/an {classification}')
-
 
 # ====================================== HELPER FUNCTIONS =========================================
 
@@ -136,6 +140,79 @@ def ImplicitArgToYarn(arg):
         return ('', 'Yarn')
     else:
         return (str(arg[0]), 'Yarn')
+    
+
+# ====================================== EXPLICIT TYPECASTING ==========================================
+def ExplicitArgToNumbar(arg):
+    argtype = arg[0]
+    argval = arg[1]
+    match argtype:
+        case "Numbr":
+            return (float(argval))
+        case "Yarn":
+            yarn_value = arg[0][1:-1]
+            try:
+                return float(yarn_value)
+            except:
+                raise StopExecution(
+                    "given YARN cannot be typecasted to NUMBR/NUMBR")
+        case _:
+            raise StopExecution(f'given {argtype} cannot be typecast into NUMBAR')
+
+def ExplicitArgToNumbr(arg):
+    argtype = arg[0]
+    argval = arg[1]
+    match argtype:
+        case "Numbar":
+            new_int = int(argval)
+            print("NEW INTTTTTTTTTTTTTTTTTTTTTTTTTTTT: " + new_int)
+            return new_int
+        case "Yarn":
+            try:
+                int_num = int(argval)
+                return int_num
+            except:
+                try:
+                    float_num = float(argval)
+                    f_toInt = int(float_num)
+                    return f_toInt
+                except:
+                    raise StopExecution(
+                        "given YARN cannot be typecasted to NUMBR")
+        case _:
+            raise StopExecution(f'given {argtype} cannot be typecast into NUMBR')
+
+def ExplicitArgToTroof(arg):
+    argtype = arg[0]
+    argval = arg[1]
+    if argtype == "Noob":
+        return "FAIL"
+    elif argtype in ['Numbr', 'Numbar']:
+        if argval > 0:
+            return "WIN"
+        else:
+            return "FAIL"
+    elif argtype == "Yarn":
+        if argval == "" or argval == '':
+            return "FAIL"
+        else:
+            return "WIN"
+    else:
+        raise StopExecution(f'given {argtype} cannot be typecast into TROOF')
+
+def ExplicitArgToYarn(arg):
+    argtype = arg[0]
+    argval = arg[1]
+    match argtype:
+        case "Numbar":
+            return (str(argval))
+        case "Numbr":
+            return (str(argval))
+        case "Noob":
+            return ''
+        case _:
+            raise StopExecution(f'given {argtype} cannot be typecast into YARN')
+
 
 
 # ====================================== FUNCITONS FOR ABSTRACTIONS ====================================
@@ -147,7 +224,6 @@ def codeblock():
 
 
 def func_codeblock():
-    datasection()
     func_codesection()
 
 
@@ -196,7 +272,7 @@ def loop_codesection():
             case 'Start_Switch_Case_Statement':
                 switch_case()
             case 'Typecast_Operation':
-                typecast()
+                typecast(1)
             case 'Identifier':
                 assignment()  # MIGHT BE BUGGY
             case 'Start_Function_Statement':
@@ -241,7 +317,7 @@ def func_codesection():
             case 'Start_Switch_Case_Statement':
                 switch_case()
             case 'Typecast_Operation':
-                typecast()
+                typecast(1)
             case 'Identifier':
                 assignment()  # MIGHT BE BUGGY
             case 'Start_Function_Statement':
@@ -260,6 +336,8 @@ def func_codesection():
                 break
             case 'Default_Block':
                 break
+            case 'Return':
+                return_func()
             case 'Noob_Return':
                 return_noob()
             case _:
@@ -286,7 +364,7 @@ def codesection():
             case 'Start_Switch_Case_Statement':
                 switch_case()
             case 'Typecast_Operation':
-                typecast()
+                typecast(1)
             case 'Identifier':
                 assignment()  # MIGHT BE BUGGY
             case 'Start_Function_Statement':
@@ -299,6 +377,8 @@ def codesection():
                 comparison_op()
             case 'Relational_Operation':
                 relational_op()
+            case 'Start_Function_Call':
+                function_call()
             case 'Return':
                 break
             case _:
@@ -324,17 +404,72 @@ def literal():
             raise StopExecution(f'missing literal')
 
 
-def typecast():
-    if look_ahead[0] == 'MAEK':
-        matcht('MAEK')
-        matchc('Identifier')
-        if look_ahead[0] == 'A':
-            matcht('A')
-            matchc('Type_Literal')
-        elif look_ahead[1] == 'Type_Literal':
-            matchc('Type_Literal')
-        elif look_ahead[1] == 'Identifier':
-            raise StopExecution('missing an A')
+def typecast(type):
+    matcht('MAEK')
+    head = GetSymTableHead()
+    if type == 1:
+        global modify_node
+        st_ident = look_ahead[0]
+        head = GetSymTableHead()
+        modify_node = head.lookup_symbol(st_ident)
+    # LOGIC:
+    arg = modify_node.data_type, modify_node.value
+    matchc('Identifier')
+    if look_ahead[0] == 'A':
+        matcht('A')
+        literal_type = look_ahead[0]
+        matchc('Type_Literal')
+        match literal_type:
+            case "NUMBAR":
+                new_value = ExplicitArgToNumbar(arg)
+                if type == 1:
+                    modify_node = head.lookup_symbol("IT")
+                modify_node.data_type = "Numbar"
+                modify_node.value = new_value
+            case "NUMBR":
+                new_value = ExplicitArgToNumbr(arg)
+                if type == 1:
+                    modify_node = head.lookup_symbol("IT")
+                modify_node.data_type = "Numbr"
+                modify_node.value = new_value
+            case "TROOF":
+                new_value = ExplicitArgToTroof(arg)
+                if type == 1:
+                    modify_node = head.lookup_symbol("IT")
+                modify_node.data_type = "Troof"
+                modify_node.value = new_value
+            case "YARN":
+                new_value = ExplicitArgToYarn(arg)
+                if type == 1:
+                    modify_node = head.lookup_symbol("IT")
+                modify_node.data_type = "Yarn"
+                modify_node.value = new_value
+            case _:
+                raise StopExecution(f'an invalid Literal Type for explicit typecasting')
+    elif look_ahead[1] == 'Type_Literal':
+        literal_type = look_ahead[0]
+        matchc('Type_Literal')
+        match literal_type:
+            case "NUMBAR":
+                new_value = ExplicitArgToNumbar(arg)
+                modify_node.data_type = "Numbar"
+                modify_node.value = new_value
+            case "NUMBR":
+                new_value = ExplicitArgToNumbr(arg)
+                modify_node.data_type = "Numbr"
+                modify_node.value = new_value
+            case "TROOF":
+                new_value = ExplicitArgToTroof(arg)
+                modify_node.data_type = "Troof"
+                modify_node.value = new_value
+            case "YARN":
+                new_value = ExplicitArgToYarn(arg)
+                modify_node.data_type = "Yarn"
+                modify_node.value = new_value
+            case _:
+                raise StopExecution(f'an invalid Literal Type for explicit typecasting')
+    elif look_ahead[1] == 'Identifier':
+        raise StopExecution('missing a Literal Type for typecasting')
 
 
 def assignment():
@@ -345,11 +480,38 @@ def assignment():
     matchc('Identifier')
     if look_ahead[0] == 'IS NOW A':
         matcht('IS NOW A')
+        literal_type = look_ahead[0]
         matchc('Type_Literal')
+        arg = modify_node.data_type, modify_node.value
+        match literal_type:
+            case "NUMBAR":
+                new_value = ExplicitArgToNumbar(arg)
+                modify_node.data_type = "Numbar"
+                modify_node.value = new_value
+            case "NUMBR":
+                new_value = ExplicitArgToNumbr(arg)
+                modify_node.data_type = "Numbr"
+                modify_node.value = new_value
+            case "TROOF":
+                new_value = ExplicitArgToTroof(arg)
+                modify_node.data_type = "Troof"
+                modify_node.value = new_value
+            case "YARN":
+                new_value = ExplicitArgToYarn(arg)
+                modify_node.data_type = "Yarn"
+                modify_node.value = new_value
+            case _:
+                raise StopExecution(f'an invalid Literal Type for explicit typecasting')
+
     elif look_ahead[0] == 'R':
         matcht('R')
-        modify_node.data_type = AssignDataType(look_ahead[1])
-        argument()
+        if look_ahead[0] == 'MAEK':
+            typecast(0)
+            # 1 == Explicit Typecasting (value is assigned to IT, and variable is unmodified in symbol table)
+            # 0 == Re-casting (value is reassigned)
+        else:
+            modify_node.data_type = AssignDataType(look_ahead[1])
+            argument()
     else:
         raise StopExecution('hanging identifier before')
 
@@ -359,7 +521,6 @@ def argument():
     match look_ahead[1]:
         case 'Identifier':
             matchc('Identifier')
-            # [SYMBOL TABLE] If identifier, look for the value of identifier -- this is in the case of IT, usually
             id = symtable.lookup_symbol(argument_val)
             return (id.value, id.data_type)
         case 'Yarn_Literal':
@@ -421,8 +582,11 @@ def arithmetic_op():
     if arg2[1] == "Yarn":
         arg2 = ImplicitYarnToNumber(arg2)
 
-    if arg1[1] not in ['Numbr', 'Numbar']:
-        raise StopExecution("have given an invalid argument previously")
+
+        # if arg1[1] not in ['Numbr', 'Numbar']:
+        #     raise StopExecution("have given an invalid argument previously")
+        # if arg2[1] not in ['Numbr', 'Numbar']:
+        #     raise StopExecution("have given an invalid argument previously")
 
     match arithmetic_operation:
         case 'SUM OF':
@@ -602,12 +766,16 @@ def print_output():  # print_arg
 def define_func():
     if look_ahead[0] == 'HOW IZ I':
         matcht('HOW IZ I')
-        # global modify_node
-        # st_ident = look_ahead[0]
-        # head = GetSymTableHead()
-        # modify_node = head.lookup_symbol(st_ident)
+        # function name stored in global list
+        head = GetSymTableHead()
+        func_name = look_ahead[0]
+
+        fname = head.lookup_symbol(func_name)
+        fname.type = "Function"
+        functions.append(func_name)
+
         matchc('Identifier')
-        multiple_arity_args()
+        args = multiple_arity_args()
         func_codesection()
         if look_ahead[0] == 'IF U SAY SO':
             matcht('IF U SAY SO')
@@ -619,6 +787,21 @@ def define_func():
 def return_func():
     matcht('FOUND YR')
     argument()
+
+
+def function_call():
+    if look_ahead[0] == 'I IZ':
+        matcht('I IZ')
+        func_name = look_ahead[0]
+        head = GetSymTableHead()
+        func = head.lookup_symbol(func_name)
+        if func.type == "Function":
+            print("Function called")
+        else:
+            raise StopExecution(f'an undeclared function {func_name}')
+        matchc('Identifier')
+        multiple_arity_args()
+        matcht('MKAY')
 
 
 def return_noob():
@@ -723,14 +906,6 @@ def condition():
         return 'WILE'
 
 
-def function_call():
-    if look_ahead[0] == 'I IZ':
-        matcht('I IZ')
-        define_func()
-        func_args()
-        matcht('MKAY')
-
-
 def func_args():
     func_codesection()
 
@@ -741,6 +916,7 @@ def parse(lexemes, st):
     ReadTokens(lexemes)
     global look_ahead
     global symtable
+    global functions
     symtable = st
     look_ahead = tokens.pop(0)
     # print(f'lookahead is here: {look_ahead}')
