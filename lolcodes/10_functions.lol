@@ -20,10 +20,14 @@ HAI
         FOUND YR x
     IF U SAY SO
 
+    wot2 R SUM OF num1 AN 5
+
     num1 IS NOW A NUMBAR
     num1 IS NOW A YARN
     num1 IS NOW A NUMBR
     MAEK num1 A YARN
+    wot1 IS NOW A TROOF
+    wot1 IS NOW A NUMBAR
 
     I IZ addNum YR num1 AN YR num2 MKAY
     VISIBLE IT
@@ -36,6 +40,16 @@ HAI
     VISIBLE IT
 
 KTHXBYE
+
+
+
+
+
+
+
+
+
+
 
 
 

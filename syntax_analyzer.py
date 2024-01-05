@@ -156,6 +156,11 @@ def ExplicitArgToNumbar(arg):
             except:
                 raise StopExecution(
                     "given YARN cannot be typecasted to NUMBR/NUMBR")
+        case "Troof":
+            if argval == 'WIN':
+                return float(1)
+            else:
+                return float(0)
         case _:
             raise StopExecution(f'given {argtype} cannot be typecast into NUMBAR')
 
@@ -179,6 +184,11 @@ def ExplicitArgToNumbr(arg):
                 except:
                     raise StopExecution(
                         "given YARN cannot be typecasted to NUMBR")
+        case "Troof":
+            if argval == 'WIN':
+                return 1
+            if argval == 'FAIL':
+                return 0
         case _:
             raise StopExecution(f'given {argtype} cannot be typecast into NUMBR')
 
@@ -510,8 +520,9 @@ def assignment():
             # 1 == Explicit Typecasting (value is assigned to IT, and variable is unmodified in symbol table)
             # 0 == Re-casting (value is reassigned)
         else:
-            modify_node.data_type = AssignDataType(look_ahead[1])
-            argument()
+            arg = argument()
+            modify_node.data_type = arg[1]
+            modify_node.value = arg[0]
     else:
         raise StopExecution('hanging identifier before')
 
