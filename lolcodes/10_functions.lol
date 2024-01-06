@@ -3,8 +3,6 @@ HAI
         I HAS A name ITZ "Yani"
         I HAS A num1 ITZ 5
         I HAS A num2 ITZ SUM OF 3 AN num1
-        I HAS A wot1
-        I HAS A wot2
     BUHBYE
 
     HOW IZ I addNum YR x AN YR y
@@ -20,18 +18,105 @@ HAI
         FOUND YR x
     IF U SAY SO
 
-    wot2 R SUM OF num1 AN 5
-
-    num1 IS NOW A NUMBAR
-    num1 IS NOW A YARN
-    num1 IS NOW A NUMBR
-    MAEK num1 A YARN
-    wot1 IS NOW A TROOF
-    wot1 IS NOW A NUMBAR
-
-    VISIBLE num2 + "is the IT"
+    I IZ addNum YR num1 AN YR SUM OF 5 AN 10 MKAY
+    VISIBLE IT
 
 KTHXBYE
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

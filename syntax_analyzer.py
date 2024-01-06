@@ -1,14 +1,19 @@
 from symbol_table import Symbol_Table
+from lolcode_functions import Functions
 
 tokens = []
 look_ahead = ()
 symtable = Symbol_Table()
 modify_node = ()
-functions = []
+functions = Functions()
 print_args = []
+func_tokens = {}
 
 # ====================================== READING TOKENS ====================================
 
+
+def ReadFunctionToken(lexemes, func_name):
+    global func_tokens
 
 def ReadTokens(lexemes):
     global tokens
@@ -42,7 +47,15 @@ def matchc(classification):
     else:
         raise StopExecution(f'missing a/an {classification}')
 
+
 # ====================================== HELPER FUNCTIONS =========================================
+
+
+def SearchForFunction(funcName):
+    for key, value in func_tokens.items():
+        if funcName in key:
+            return value
+    raise StopExecution(f'an unused/empty function')
 
 def AssignDataType(classification):
     match classification:
@@ -75,14 +88,27 @@ def GetSymTableHead():
     return symtable
 
 
-def multiple_arity_args():
+def GetFxnHead():
+    global functions
+    return functions
+
+def multiple_arity_args(param_type):
     matcht('YR')
-    argument()
+    if param_type == 'Formal':
+        arg = look_ahead[0]
+        argument()
+    else:
+        arg = argument()
+    print(arg)
     if look_ahead[0] == 'AN':
         matcht('AN')
-        multiple_arity_args()
+        arg_addtl = multiple_arity_args(param_type)
+        return arg, arg_addtl
+
     elif look_ahead[1] == 'Identifier':
-        raise StopExecution('missing an AN')
+        raise StopExecution('missing an AN/excess parameter')
+
+    return arg
 
 
 def EditTupleValue(arg_tuple, index, value):
@@ -235,7 +261,7 @@ def codeblock():
 
 
 def func_codeblock():
-    func_codesection()
+    func_codesection('')
 
 
 def datasection():
@@ -312,7 +338,7 @@ def loop_codesection():
             #     raise StopExecution('an excess/unknown command')
         loop_codesection()
 
-def func_codesection():
+def func_codesection(param_type):
     while look_ahead[0] != 'IF U SAY SO':
         match look_ahead[1]:
             case 'Input_Statement':
@@ -348,14 +374,14 @@ def func_codesection():
             case 'Default_Block':
                 break
             case 'Return':
-                return_func()
+                return_func(param_type)
             case 'Noob_Return':
                 return_noob()
             case _:
                 raise StopExecution(f'an excess {look_ahead[0]}')
             # case _:
             #     raise StopExecution('an excess/unknown command')
-        func_codesection()
+        func_codesection(param_type)
 
 
 def codesection():
@@ -778,7 +804,7 @@ def output():  # print
         head = GetSymTableHead()
         modify_node = head.lookup_symbol("IT")
         modify_node.value = str(' '.join(print_args))
-        modify_node.type = "Yarn"
+        modify_node.data_type = "Yarn"
         
 
 
@@ -800,14 +826,28 @@ def define_func():
         # function name stored in global list
         head = GetSymTableHead()
         func_name = look_ahead[0]
-
+        
+        # Create symbol table hidden value for function identifier
         fname = head.lookup_symbol(func_name)
         fname.type = "Function"
-        functions.append(func_name)
+
+        # Create new node for Function()
+        top = GetFxnHead()
+        top.insert_fxn(func_name)
+        func_node = top.lookup_fxn(func_name)
 
         matchc('Identifier')
-        args = multiple_arity_args()
-        func_codesection()
+        if look_ahead[0] == 'YR':
+            args = multiple_arity_args("Formal")
+            # Insert all arguments, if any, into function node
+            func_node.args = args
+            print("all args:", func_node.args)
+        
+        # Function lexemes are called
+        func_node.lexemes = SearchForFunction(func_name)
+        # print(func_node.lexemes)
+
+        func_codesection('')
         if look_ahead[0] == 'IF U SAY SO':
             matcht('IF U SAY SO')
             # modify_node.value = st_ident
@@ -815,23 +855,71 @@ def define_func():
             raise StopExecution(f'an excess {look_ahead[0]}')
 
 
-def return_func():
+def return_func(param_type):
+    global modify_node
     matcht('FOUND YR')
-    argument()
+    if param_type == 'actual': # If expression has value/parameters have been passed (means this FOUND YR is not in declaration)
+        arg = argument()
+        head = GetSymTableHead()
+        modify_node = head.lookup_symbol("IT")
+        modify_node.data_type = "Yarn"
+        modify_node.value = str(arg[0])
+    else:
+        argument()
 
 
 def function_call():
+    global modify_node
+    global look_ahead
     if look_ahead[0] == 'I IZ':
         matcht('I IZ')
+
+        # Search if function exists in the linked list
         func_name = look_ahead[0]
-        head = GetSymTableHead()
-        func = head.lookup_symbol(func_name)
-        if func.type == "Function":
+        top = GetFxnHead()
+        func = top.lookup_fxn(func_name)
+
+        if func != None:
             print("Function called")
         else:
             raise StopExecution(f'an undeclared function {func_name}')
+        
         matchc('Identifier')
-        multiple_arity_args()
+
+        # Match parameters with formal params if they exist
+        if look_ahead[0] == 'YR':
+            args = multiple_arity_args("Actual")
+            print("ARGS:")
+            print(args)
+            print(func.args)
+
+            # Replace parameter values/data from same function name
+            i = 0
+            if len(func.args) == len(args):
+                for formal_param in func.args:
+                    head = GetSymTableHead()
+                    modify_node = head.lookup_symbol(formal_param)
+
+                    modify_node.value = args[i][0]
+                    i = i+1
+            else:
+                raise StopExecution(f'parameter mismatch')
+        
+        # Get the lexemes of the function with matching name
+        mkay = look_ahead # Stores MKAY if it exists, to be appended
+        print(func.lexemes)
+        print(tokens)
+        insert_cnt = 0
+        for lex in reversed(func.lexemes):
+            tokens.insert(0, lex)
+            insert_cnt = insert_cnt + 1
+        tokens.insert(insert_cnt, mkay)
+        print(tokens)
+        look_ahead = tokens.pop(0)
+
+        func_codesection("actual")
+
+        matcht('IF U SAY SO')
         matcht('MKAY')
 
 
@@ -849,11 +937,11 @@ def if_then():
     if look_ahead[0] == 'O RLY?':
         matcht('O RLY?')
         matcht('YA RLY')
-        func_codesection()
+        func_codesection('')
         if look_ahead[0] == 'MEBBE':
             mebbe_block()
         matcht('NO WAI')
-        func_codesection()
+        func_codesection('')
         matcht('OIC')
 
 
@@ -861,7 +949,7 @@ def mebbe_block():
     if look_ahead[0] == 'MEBBE':
         matcht('MEBBE')
         expr()
-        func_codesection()
+        func_codesection('')
         mebbe_block()
 
 
@@ -870,7 +958,7 @@ def switch_case():
         matcht('WTF?')
         omg_block()
         matcht('OMGWTF')
-        func_codesection()
+        func_codesection('')
         matcht('OIC')
 
 
@@ -878,7 +966,7 @@ def omg_block():
     if look_ahead[0] == 'OMG':
         matcht('OMG')
         literal()
-        func_codesection()
+        func_codesection('')
         omg_block()
 
 
@@ -937,10 +1025,6 @@ def condition():
         return 'WILE'
 
 
-def func_args():
-    func_codesection()
-
-
 # ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================
 
 def parse(lexemes, st):
@@ -948,6 +1032,9 @@ def parse(lexemes, st):
     global look_ahead
     global symtable
     global functions
+    global func_tokens
+    func_tokens = lexemes.fxntokens
+    # print(func_tokens)
     symtable = st
     look_ahead = tokens.pop(0)
     # print(f'lookahead is here: {look_ahead}')
