@@ -5,6 +5,7 @@ look_ahead = ()
 symtable = Symbol_Table()
 modify_node = ()
 functions = []
+print_args = []
 
 # ====================================== READING TOKENS ====================================
 
@@ -422,7 +423,7 @@ def typecast(type):
         st_ident = look_ahead[0]
         head = GetSymTableHead()
         modify_node = head.lookup_symbol(st_ident)
-    # LOGIC:
+
     arg = modify_node.data_type, modify_node.value
     matchc('Identifier')
     if look_ahead[0] == 'A':
@@ -462,18 +463,26 @@ def typecast(type):
         match literal_type:
             case "NUMBAR":
                 new_value = ExplicitArgToNumbar(arg)
+                if type == 1:
+                    modify_node = head.lookup_symbol("IT")
                 modify_node.data_type = "Numbar"
                 modify_node.value = new_value
             case "NUMBR":
                 new_value = ExplicitArgToNumbr(arg)
+                if type == 1:
+                    modify_node = head.lookup_symbol("IT")
                 modify_node.data_type = "Numbr"
                 modify_node.value = new_value
             case "TROOF":
                 new_value = ExplicitArgToTroof(arg)
+                if type == 1:
+                    modify_node = head.lookup_symbol("IT")
                 modify_node.data_type = "Troof"
                 modify_node.value = new_value
             case "YARN":
                 new_value = ExplicitArgToYarn(arg)
+                if type == 1:
+                    modify_node = head.lookup_symbol("IT")
                 modify_node.data_type = "Yarn"
                 modify_node.value = new_value
             case _:
@@ -760,15 +769,26 @@ def multiple_arity_boolean():
 
 
 def output():  # print
+    global modify_node
+    global print_args
+    print_args.clear()
     if look_ahead[0] == 'VISIBLE':
         matcht('VISIBLE')
         print_output()
+        head = GetSymTableHead()
+        modify_node = head.lookup_symbol("IT")
+        modify_node.value = str(' '.join(print_args))
+        modify_node.type = "Yarn"
+        
 
 
 def print_output():  # print_arg
-    global modify_node
-    modify_node = symtable.lookup_symbol("IT")
-    argument()
+    arg = argument()
+    try:
+        arg = ImplicitArgToYarn(arg)
+    except:
+        raise StopExecution(f'TROOF: cannot be cast to YARN for VISIBLE')
+    print_args.append(arg[0])
     if look_ahead[0] == '+':
         matcht('+')
         print_output()

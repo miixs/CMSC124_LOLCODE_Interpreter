@@ -29,17 +29,12 @@ HAI
     wot1 IS NOW A TROOF
     wot1 IS NOW A NUMBAR
 
-    I IZ addNum YR num1 AN YR num2 MKAY
-    VISIBLE IT
-
-    GIMMEH name
-    I IZ printName YR name MKAY
-    VISIBLE IT
-
-    I IZ printNum YR SUM OF 5 AN 2 MKAY
-    VISIBLE IT
+    VISIBLE num2 + "is the IT"
 
 KTHXBYE
+
+
+
 
 
 
