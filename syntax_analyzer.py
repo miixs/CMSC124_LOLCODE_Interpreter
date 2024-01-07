@@ -151,7 +151,7 @@ def ImplicitArgToTroof(arg):
     if arg[1] == "Noob":
         return ('FAIL', 'Troof')
     elif arg[1] in ['Numbr', 'Numbar']:
-        if arg[0] > 0:
+        if arg[0] != 0:
             return ('WIN', 'Troof')
         else:
             return ('FAIL', 'Troof')
@@ -417,23 +417,62 @@ def codesection():
                 assignment()  # MIGHT BE BUGGY
             case 'Start_Function_Statement':
                 define_func()
-            case 'Arithmetic_Operation':
-                modify_node.value, modify_node.data_type = arithmetic_op()
-            case 'Boolean_Operation':
-                modify_node.value, modify_node.data_type = boolean_op()
-            case 'Comparison_Operation':
-                modify_node.value, modify_node.data_type = comparison_op()
-            case 'Relational_Operation':
-                modify_node.value, modify_node.data_type = relational_op()
+            # case 'Arithmetic_Operation':
+            #     modify_node.value, modify_node.data_type = arithmetic_op()
+            # case 'Boolean_Operation':
+            #     modify_node.value, modify_node.data_type = boolean_op()
+            # case 'Comparison_Operation':
+            #     modify_node.value, modify_node.data_type = comparison_op()
+            # case 'Relational_Operation':
+            #     modify_node.value, modify_node.data_type = relational_op()
             case 'Start_Function_Call':
                 function_call()
+            case 'Start_If_Else_Statement':
+                if_then()
             case 'Return':
                 break
             case _:
-                raise StopExecution(f'an excess {look_ahead[0]}')
+                modify_node.value, modify_node.data_type = expr()
             # case _:
             #     raise StopExecution('an excess/unknown command')
         codesection()
+
+
+def conditional_codeblock():
+    global modify_node
+    head = GetSymTableHead()
+    modify_node = head.lookup_symbol('IT')
+    while look_ahead[0] not in ['OIC', 'NO WAI', 'MEBBE']:
+        match look_ahead[1]:
+            case 'Input_Statement':
+                input()
+            case 'Print_Statement':
+                output('Actual')
+            case 'Multiple_Arity_Boolean':
+                multiple_arity_boolean()
+            case 'Concatenation':
+                concat()
+            case 'Start_Loop_Statement':
+                loop()
+            case 'Start_Switch_Case_Statement':
+                switch_case()
+            case 'Typecast_Operation':
+                typecast(1)
+            case 'Identifier':
+                assignment()  # MIGHT BE BUGGY
+            case 'Start_Function_Statement':
+                define_func()
+            case 'Start_Function_Call':
+                function_call()
+            case 'Start_If_Else_Statement':
+                if_then()
+            case 'Return':
+                break
+            case _:
+                modify_node.value, modify_node.data_type = expr()
+            # case _:
+            #     raise StopExecution('an excess/unknown command')
+        conditional_codeblock()
 
 
 def literal():
@@ -811,6 +850,7 @@ def output(param_type):  # print
     print_args.clear()
     if look_ahead[0] == 'VISIBLE':
         matcht('VISIBLE')
+
         print_output()
         head = GetSymTableHead()
         modify_node = head.lookup_symbol("IT")
@@ -953,20 +993,55 @@ def if_then():
     if look_ahead[0] == 'O RLY?':
         matcht('O RLY?')
         matcht('YA RLY')
-        func_codesection('')
-        if look_ahead[0] == 'MEBBE':
-            mebbe_block()
-        matcht('NO WAI')
-        func_codesection('')
+        condition_flag, troof_data_type = ImplicitArgToTroof(
+            (modify_node.value, modify_node.data_type))
+
+        # IF BLOCK RUNS
+        if condition_flag == 'WIN':
+            conditional_codeblock()
+            # IF-ELSE BLOCK COMPLETES
+            while look_ahead[0] != 'OIC':
+                matcht(look_ahead[0])
+            matcht(look_ahead[0])
+            return
+
+        else:
+            # IF BLOCK DOESNT RUN, GOES TO NEXT CONDITIONAL BLOCK
+            while look_ahead[0] not in ['MEBBE', 'NO WAI']:
+                matcht(look_ahead[0])
+
+        # MEBBE BLOCK
+        mebbe_ran = mebbe_block()
+        if mebbe_ran:
+            while look_ahead[0] != 'OIC':
+                matcht(look_ahead[0])
+
+        # ELSE BLOCK RUNS
+        else:
+            matcht('NO WAI')
+            conditional_codeblock()
+
+        # IF ELSE STATMENT FINISHES
         matcht('OIC')
 
 
 def mebbe_block():
     if look_ahead[0] == 'MEBBE':
         matcht('MEBBE')
-        expr()
-        func_codesection('')
-        mebbe_block()
+        condition_flag, troof_data_type = ImplicitArgToTroof(
+            expr())
+        # MEBBE BLOCK RUNS
+        if condition_flag == 'WIN':
+            conditional_codeblock()
+            while look_ahead[0] != 'NO WAI':
+                matcht(look_ahead[0])
+            return True
+
+        # LOOK FOR NEXT BLOCK
+        else:
+            while look_ahead[0] not in ['MEBBE', 'NO WAI']:
+                matcht(look_ahead[0])
+            return mebbe_block()
 
 
 def switch_case():
