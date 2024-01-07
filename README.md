@@ -4,27 +4,17 @@
 ## tapos merge merge ganon
 
 # NEEDS 
-## lexical analyzer
-### correct classifications of lexemes
-
-## symbol table
-### correct symbol table
-
-LEXICAL ANALYZER<br/>
-|<br/>
---- scan code to ignore comments and unnecessary whitespaces<br/>
-    |<br/>
-    --- analyzes code to make tokens<br/>
-
-SYMBOL TABLE<br/>
-|<br/>
---- di ko pa alam ano laman, basta name of variable and value<br/>
+- gimmeh
+- loop
 
 ## BUGS 
 - SYMBOL TABLE WORKING FOUNDATION. PLZ report if may di na-catch
 - understand logic mejo spagetthi
 - edit GUI
 - FUNCTIONS SEMANTICS STILL NOT DONE
+- clearing of symtable every run
+- error checking for using uninitialized identifiers
+- how IT is being updated when printing non-expressions c/o yani
 
 
 ## FIXES
