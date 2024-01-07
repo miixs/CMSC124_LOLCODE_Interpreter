@@ -554,6 +554,7 @@ def assignment():
             # 0 == Re-casting (value is reassigned)
         else:
             arg = argument()
+            print(arg)
             modify_node.data_type = arg[1]
             modify_node.value = arg[0]
     else:
@@ -698,7 +699,7 @@ def comparison_op():
     arg1 = argument()
     matcht('AN')
     if look_ahead[0] in ['BIGGR OF', 'SMALLR OF']:
-        relational_op(comparison_operation, arg1)
+        return relational_op(comparison_operation, arg1)
 
     else:
         arg2 = argument()
@@ -737,10 +738,10 @@ def relational_op(comparison_operation, arg1):
     match (comparison_operation, relational_operation):
         case ('BOTH SAEM', 'BIGGR OF'):
             return (
-                'WIN', 'Troof') if arg1[0] == arg2[0] and arg1[0] > arg2[0] else ('FAIL', 'Troof')
+                'WIN', 'Troof') if arg1[0] == arg2[0] or arg1[0] > arg2[0] else ('FAIL', 'Troof')
         case ('BOTH SAEM', 'SMALLR OF'):
             return (
-                'WIN', 'Troof') if arg1[0] == arg2[0] and arg1[0] < arg2[0] else ('FAIL', 'Troof')
+                'WIN', 'Troof') if arg1[0] == arg2[0] or arg1[0] < arg2[0] else ('FAIL', 'Troof')
         case ('DIFFRINT', 'BIGGR OF'):
             return (
                 'WIN', 'Troof') if arg1[0] != arg2[0] and arg1[0] > arg2[0] else ('FAIL', 'Troof')

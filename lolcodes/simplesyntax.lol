@@ -6,3 +6,4 @@ BUHBYE
 
 VISIBLE "noot noot" + " hello " + var1 + var2
 KTHXBYE
+

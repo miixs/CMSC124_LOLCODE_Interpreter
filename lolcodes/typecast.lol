@@ -11,12 +11,34 @@ HAI
     num IS NOW A YARN
     temp R SMOOSH str AN "2"
     VISIBLE temp BTW hi
-float R "yar"
+    
+    float R "yar"
 
-num R BOTH SAEM 2 AN BIGGR OF "2" AN 3
+    num R BOTH SAEM 2 AN BIGGR OF 2 AN 3
+    VISIBLE num
 
 
 KTHXBYE
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
