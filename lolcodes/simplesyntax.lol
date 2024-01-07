@@ -2,8 +2,12 @@ HAI
 WAZZUP
 I HAS A var1 ITZ 13.5
 I HAS A var2 ITZ "hello?"
+I HAS A var3 ITZ SUM OF 2 AN 3
 BUHBYE
 
-VISIBLE "noot noot" + " hello " + var1 + var2
+SUM OF 1 AN 2
 KTHXBYE
+
+
+
 

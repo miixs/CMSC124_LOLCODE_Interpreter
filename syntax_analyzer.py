@@ -13,6 +13,7 @@ print_queue = Print_List()
 
 # ====================================== READING TOKENS ====================================
 
+
 def ReadTokens(lexemes):
     global tokens
     tokens = lexemes.tokens
@@ -38,7 +39,8 @@ def matchc(classification):
     print(f'lookahead is here: {look_ahead}')
     if look_ahead[1] == classification:
         if idtype != None:
-            print(f"{classification}: {look_ahead[0]} found of type {idtype.type}")
+            print(
+                f"{classification}: {look_ahead[0]} found of type {idtype.type}")
         else:
             print(f"{classification}: {look_ahead[0]} found")
         look_ahead = tokens.pop(0)
@@ -54,6 +56,7 @@ def SearchForFunction(funcName):
         if funcName in key:
             return value
     raise StopExecution(f'an unused/empty function')
+
 
 def AssignDataType(classification):
     match classification:
@@ -85,9 +88,11 @@ def GetSymTableHead():
     global symtable
     return symtable
 
+
 def GetFxnHead():
     global functions
     return functions
+
 
 def multiple_arity_args(param_type):
     matcht('YR')
@@ -165,7 +170,7 @@ def ImplicitArgToYarn(arg):
         return ('', 'Yarn')
     else:
         return (str(arg[0]), 'Yarn')
-    
+
 
 # ====================================== EXPLICIT TYPECASTING ==========================================
 def ExplicitArgToNumbar(arg):
@@ -187,7 +192,9 @@ def ExplicitArgToNumbar(arg):
             else:
                 return float(0)
         case _:
-            raise StopExecution(f'given {argtype} cannot be typecast into NUMBAR')
+            raise StopExecution(
+                f'given {argtype} cannot be typecast into NUMBAR')
+
 
 def ExplicitArgToNumbr(arg):
     argtype = arg[0]
@@ -215,7 +222,9 @@ def ExplicitArgToNumbr(arg):
             if argval == 'FAIL':
                 return 0
         case _:
-            raise StopExecution(f'given {argtype} cannot be typecast into NUMBR')
+            raise StopExecution(
+                f'given {argtype} cannot be typecast into NUMBR')
+
 
 def ExplicitArgToTroof(arg):
     argtype = arg[0]
@@ -235,6 +244,7 @@ def ExplicitArgToTroof(arg):
     else:
         raise StopExecution(f'given {argtype} cannot be typecast into TROOF')
 
+
 def ExplicitArgToYarn(arg):
     argtype = arg[0]
     argval = arg[1]
@@ -246,8 +256,8 @@ def ExplicitArgToYarn(arg):
         case "Noob":
             return ''
         case _:
-            raise StopExecution(f'given {argtype} cannot be typecast into YARN')
-
+            raise StopExecution(
+                f'given {argtype} cannot be typecast into YARN')
 
 
 # ====================================== FUNCITONS FOR ABSTRACTIONS ====================================
@@ -336,6 +346,7 @@ def loop_codesection():
             #     raise StopExecution('an excess/unknown command')
         loop_codesection()
 
+
 def func_codesection(param_type):
     while look_ahead[0] != 'IF U SAY SO':
         match look_ahead[1]:
@@ -383,7 +394,9 @@ def func_codesection(param_type):
 
 
 def codesection():
-    # literal()
+    global modify_node
+    head = GetSymTableHead()
+    modify_node = head.lookup_symbol('IT')
     while look_ahead[0] != 'KTHXBYE':
         match look_ahead[1]:
             case 'Input_Statement':
@@ -405,13 +418,13 @@ def codesection():
             case 'Start_Function_Statement':
                 define_func()
             case 'Arithmetic_Operation':
-                arithmetic_op()
+                modify_node.value, modify_node.data_type = arithmetic_op()
             case 'Boolean_Operation':
-                boolean_op()
+                modify_node.value, modify_node.data_type = boolean_op()
             case 'Comparison_Operation':
-                comparison_op()
+                modify_node.value, modify_node.data_type = comparison_op()
             case 'Relational_Operation':
-                relational_op()
+                modify_node.value, modify_node.data_type = relational_op()
             case 'Start_Function_Call':
                 function_call()
             case 'Return':
@@ -480,7 +493,8 @@ def typecast(type):
                 modify_node.data_type = "Yarn"
                 modify_node.value = new_value
             case _:
-                raise StopExecution(f'an invalid Literal Type for explicit typecasting')
+                raise StopExecution(
+                    f'an invalid Literal Type for explicit typecasting')
     elif look_ahead[1] == 'Type_Literal':
         literal_type = look_ahead[0]
         matchc('Type_Literal')
@@ -510,7 +524,8 @@ def typecast(type):
                 modify_node.data_type = "Yarn"
                 modify_node.value = new_value
             case _:
-                raise StopExecution(f'an invalid Literal Type for explicit typecasting')
+                raise StopExecution(
+                    f'an invalid Literal Type for explicit typecasting')
     elif look_ahead[1] == 'Identifier':
         raise StopExecution('missing a Literal Type for typecasting')
 
@@ -544,7 +559,8 @@ def assignment():
                 modify_node.data_type = "Yarn"
                 modify_node.value = new_value
             case _:
-                raise StopExecution(f'an invalid Literal Type for explicit typecasting')
+                raise StopExecution(
+                    f'an invalid Literal Type for explicit typecasting')
 
     elif look_ahead[0] == 'R':
         matcht('R')
@@ -623,7 +639,6 @@ def arithmetic_op():
         arg1 = ImplicitYarnToNumber(arg1)
     if arg2[1] == "Yarn":
         arg2 = ImplicitYarnToNumber(arg2)
-
 
         # if arg1[1] not in ['Numbr', 'Numbar']:
         #     raise StopExecution("have given an invalid argument previously")
@@ -805,7 +820,7 @@ def output(param_type):  # print
         # Put VISIBLE output to Print List
         if param_type == 'Actual':
             print_queue.insert_value(modify_node.value)
-        
+
 
 def print_output():  # print_arg
     arg = argument()
@@ -826,7 +841,7 @@ def define_func():
         # function name stored in global list
         head = GetSymTableHead()
         func_name = look_ahead[0]
-        
+
         # Create symbol table hidden value for function identifier
         fname = head.lookup_symbol(func_name)
         fname.type = "Function"
@@ -842,7 +857,7 @@ def define_func():
             # Insert all arguments, if any, into function node
             func_node.args = args
             print("all args:", func_node.args)
-        
+
         # Function lexemes are called
         func_node.lexemes = SearchForFunction(func_name)
         # print(func_node.lexemes)
@@ -858,7 +873,8 @@ def define_func():
 def return_func(param_type):
     global modify_node
     matcht('FOUND YR')
-    if param_type == 'actual': # If expression has value/parameters have been passed (means this FOUND YR is not in declaration)
+    # If expression has value/parameters have been passed (means this FOUND YR is not in declaration)
+    if param_type == 'actual':
         arg = argument()
         head = GetSymTableHead()
         modify_node = head.lookup_symbol("IT")
@@ -883,7 +899,7 @@ def function_call():
             print("Function called")
         else:
             raise StopExecution(f'an undeclared function {func_name}')
-        
+
         matchc('Identifier')
 
         # Match parameters with formal params if they exist
@@ -904,9 +920,9 @@ def function_call():
                     i = i+1
             else:
                 raise StopExecution(f'parameter mismatch')
-        
+
         # Get the lexemes of the function with matching name
-        mkay = look_ahead # Stores MKAY if it exists, to be appended
+        mkay = look_ahead  # Stores MKAY if it exists, to be appended
         print(func.lexemes)
         print(tokens)
         insert_cnt = 0
@@ -989,15 +1005,16 @@ def loop():
                 iterator = modify_node.value
                 # print(temp_operand)
             else:
-                raise StopExecution(f'non-enumerable data type for loop operation')
+                raise StopExecution(
+                    f'non-enumerable data type for loop operation')
         else:
             raise StopExecution(f'looking for Numbr/Numbar for operation')
-        
+
         matchc('Identifier')
 
         # LOOK for the condition of the loop to be met by the _iterator, store it to a variable
         condition()
-        
+
         expr()
         loop_codesection()
         end_loop()
@@ -1006,6 +1023,7 @@ def loop():
 def end_loop():
     matcht('IM OUTTA YR')
     matchc('Identifier')
+
 
 def operation():
     if look_ahead[0] == 'UPPIN':

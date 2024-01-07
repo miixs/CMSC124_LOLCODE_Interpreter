@@ -1,12 +1,11 @@
 HAI
     WAZZUP
         BTW variable dec
-        I HAS A x
-        I HAS A y
+        I HAS A x ITZ 1
+        I HAS A y ITZ 2
     BUHBYE
     
-    GIMMEH x
-    GIMMEH y
+
 
     VISIBLE x + "+" + y + " = " + SUM OF x AN y
     VISIBLE x + "-" + y + " = " + DIFF OF x AN y
@@ -28,3 +27,5 @@ HAI
     VISIBLE SUM OF x AN SUM OF QUOSHUNT OF y AN x AN FAIL
     VISIBLE SUM OF x AN SUM OF QUOSHUNT OF "17" AN x AN FAIL
 KTHXBYE
+
+
