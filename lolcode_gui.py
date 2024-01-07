@@ -75,7 +75,7 @@ def run_program(filename):
         show_output(printQ)
         show_symtable(symtable)
     else:
-        handle_errors_syntax(isParsed)
+        handle_errors_syntax(printQ, isParsed)
 
 
 def open_file():
@@ -150,9 +150,10 @@ def handle_errors_lexeme(lexemes):
     return has_errors
 
 
-def handle_errors_syntax(token):
+def handle_errors_syntax(printQ, token):
     gui_output.delete(1.0, tk.END)
     text_widgets[1].delete(1.0, tk.END)
+    show_output(printQ)
     gui_output.insert(tk.END, "Error in interpreting token\n")
     gui_output.insert(tk.END, "Tracing error...\n")
     gui_output.insert(tk.END, f'File "{file_path}"\n')
