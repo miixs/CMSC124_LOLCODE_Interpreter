@@ -117,6 +117,8 @@ def multiple_arity_args(param_type):
 
 def GetKeywordToSignifyCodeBlockEnd(type):
     match type:
+        case 'switch':
+            return ['OIC', 'OMG', 'OMGWTF', 'GTFO']
         case 'if-else':
             return ['OIC', 'MEBBE', 'NO WAI']
         case 'main':
@@ -441,15 +443,15 @@ def codesection(type):
 def literal():
     match look_ahead[1]:
         case 'Yarn_Literal':
-            matchc('Yarn_Literal')
+            return (look_ahead[0], 'Yarn')
         case 'Numbr_Literal':
-            matchc('Numbr_Literal')
+            return (look_ahead[0], 'Numbr')
         case 'Noob_Literal':
-            matchc('Noob_Literal')
+            return (look_ahead[0], 'Noob')
         case 'Numbar_Literal':
-            matchc('Numbar_Literal')
+            return (look_ahead[0], 'Numbar')
         case 'Troof_Literal':
-            matchc('Troof_Literal')
+            return (look_ahead[0], 'Troof')
         case _:
             raise StopExecution(f'missing literal')
 
@@ -1039,20 +1041,48 @@ def mebbe_block():
 
 
 def switch_case():
+    skip_omgwtf = False
+    condition_set = (modify_node.value, modify_node.data_type)
+
     if look_ahead[0] == 'WTF?':
         matcht('WTF?')
-        omg_block()
-        matcht('OMGWTF')
-        func_codesection('', 'a')
+
+        # CHECK OMGs
+        skip_omgwtf = omg_block(condition_set)
+
+        # THERE WAS GTFO
+        if skip_omgwtf == True:
+            while look_ahead[0] != "OIC":
+                matcht(look_ahead[0])
+
+        else:
+            matcht('OMGWTF')
+            codesection('switch')
+
+        # SWITCH CASE FINISHES
         matcht('OIC')
 
 
-def omg_block():
+def omg_block(condition_set):
     if look_ahead[0] == 'OMG':
         matcht('OMG')
-        literal()
-        func_codesection('', 'a')
-        omg_block()
+        omg_literal = literal()
+        matcht(look_ahead[0])
+        # OMG RUNS
+        print("cset", condition_set)
+        print("omglit", omg_literal)
+        if condition_set == omg_literal:
+            codesection('switch')
+            # symbolize and of switch
+            if look_ahead[0] in ['GTFO', 'OMGWTF']:
+                return True
+        # OMG DOESNT RUN, SKIP TO NEXT OMG BLOCK
+        else:
+            while look_ahead[0] not in ['OMG', 'OMGWTF']:
+                matcht(look_ahead[0])
+
+            # THEN EXECUTES NEXT OMG BLOCK
+        return omg_block(condition_set)
 
 
 def loop():
