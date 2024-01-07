@@ -21,7 +21,40 @@ HAI
     I IZ addNum YR num1 AN YR SUM OF 5 AN 10 MKAY
     VISIBLE IT
 
+    VISIBLE "wazzap"
+
 KTHXBYE
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

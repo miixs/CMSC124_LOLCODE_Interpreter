@@ -1,5 +1,6 @@
 from symbol_table import Symbol_Table
 from lolcode_functions import Functions
+from print_list import Print_List
 
 tokens = []
 look_ahead = ()
@@ -8,12 +9,9 @@ modify_node = ()
 functions = Functions()
 print_args = []
 func_tokens = {}
+print_queue = Print_List()
 
 # ====================================== READING TOKENS ====================================
-
-
-def ReadFunctionToken(lexemes, func_name):
-    global func_tokens
 
 def ReadTokens(lexemes):
     global tokens
@@ -86,7 +84,6 @@ def AssignDataType(classification):
 def GetSymTableHead():
     global symtable
     return symtable
-
 
 def GetFxnHead():
     global functions
@@ -163,6 +160,7 @@ def ImplicitArgToTroof(arg):
 
 
 def ImplicitArgToYarn(arg):
+    print(arg[0])
     if arg[1] == "Noob":
         return ('', 'Yarn')
     else:
@@ -344,7 +342,7 @@ def func_codesection(param_type):
             case 'Input_Statement':
                 input()
             case 'Print_Statement':
-                output()
+                output(param_type)
             case 'Multiple_Arity_Boolean':
                 multiple_arity_boolean()
             case 'Concatenation':
@@ -391,7 +389,7 @@ def codesection():
             case 'Input_Statement':
                 input()
             case 'Print_Statement':
-                output()
+                output('Actual')
             case 'Multiple_Arity_Boolean':
                 multiple_arity_boolean()
             case 'Concatenation':
@@ -571,10 +569,7 @@ def argument():
             return (id.value, id.data_type)
         case 'Yarn_Literal':
             matchc('Yarn_Literal')
-            if modify_node.name == "IT":
-                modify_node.value = modify_node.value + look_ahead[0][1:-1]
-            else:
-                return (argument_val[1:-1], "Yarn")
+            return (argument_val[1:-1], "Yarn")
         case 'Numbr_Literal':
             matchc('Numbr_Literal')
             return (argument_val, "Numbr")
@@ -794,7 +789,7 @@ def multiple_arity_boolean():
     return (value, 'Troof')
 
 
-def output():  # print
+def output(param_type):  # print
     global modify_node
     global print_args
     print_args.clear()
@@ -805,15 +800,19 @@ def output():  # print
         modify_node = head.lookup_symbol("IT")
         modify_node.value = str(' '.join(print_args))
         modify_node.data_type = "Yarn"
-        
 
+        # Put VISIBLE output to Print List
+        if param_type == 'Actual':
+            print_queue.insert_value(modify_node.value)
+        
 
 def print_output():  # print_arg
     arg = argument()
+    print(arg)
     try:
         arg = ImplicitArgToYarn(arg)
     except:
-        raise StopExecution(f'TROOF: cannot be cast to YARN for VISIBLE')
+        raise StopExecution(f' cannot be cast to YARN for VISIBLE')
     print_args.append(arg[0])
     if look_ahead[0] == '+':
         matcht('+')
@@ -1027,15 +1026,17 @@ def condition():
 
 # ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================
 
-def parse(lexemes, st):
+def parse(lexemes, st, pq):
     ReadTokens(lexemes)
     global look_ahead
     global symtable
     global functions
     global func_tokens
+    global print_queue
     func_tokens = lexemes.fxntokens
     # print(func_tokens)
     symtable = st
+    print_queue = pq
     look_ahead = tokens.pop(0)
     # print(f'lookahead is here: {look_ahead}')
     if look_ahead[0] == 'HAI':

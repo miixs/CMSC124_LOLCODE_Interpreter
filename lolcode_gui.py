@@ -5,14 +5,23 @@ from tkinter import Menu, filedialog, font, scrolledtext, messagebox
 from lexical_analyzer import Lexical_Analyzer
 from syntax_analyzer import parse
 from symbol_table import Symbol_Table
+from print_list import Print_List
 
 file_path = ""
 filename = ""
 
-def show_success():
-    gui_output.insert(
-        tk.END, f"\n\tSource code successfully parsed"
-    )
+def show_output(printQ):
+    current = printQ.head
+    while current:
+        gui_output.insert(
+            tk.END, f'{current.value}\n'
+        )
+        current = current.next
+
+# def show_success():
+#     gui_output.insert(
+#         tk.END, f"\n\tSource code successfully parsed"
+#     )
 
 
 def show_errors_lexeme(token, type, line):
@@ -29,6 +38,7 @@ def run_program(filename):
     isfunc = 0
     lexemes = Lexical_Analyzer(filename)
     symtable = Symbol_Table()
+    printQ = Print_List()
     lexemes.save_tokens()
     lexemes.remove_comments()
     if (handle_errors_lexeme(lexemes)):
@@ -57,12 +67,13 @@ def run_program(filename):
 
 
     # will only show lexemes if syntax is correct
-    isParsed = parse(copy.deepcopy(lexemes), symtable)
+    isParsed = parse(copy.deepcopy(lexemes), symtable, printQ)
     print("isparsed:", isParsed)
     if isParsed == None:
         show_lexemes(lexemes)
-        show_success()
         symtable.display_table()
+        printQ.display_printQueue()
+        show_output(printQ)
         show_symtable(symtable)
     else:
         handle_errors_syntax(isParsed)
@@ -116,7 +127,12 @@ def show_lexemes(lexemes):
 def show_symtable(symtable):
     text_widgets[2].delete(1.0, tk.END)
     show_node = symtable.head
-    text_widgets[2].insert(tk.END, show_node.value)
+    while show_node:
+        if show_node.type not in ["Function", "Formal"]:
+            print_node = "{:<15} {:<15} {:<10}\n".format(
+                show_node.name, show_node.data_type, show_node.value)
+            text_widgets[2].insert(tk.END, print_node)
+        show_node = show_node.next
 
     # show in gui all the nodes in symbol table
 
