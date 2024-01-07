@@ -58,32 +58,6 @@ def SearchForFunction(funcName):
     raise StopExecution(f'an unused/empty function')
 
 
-def AssignDataType(classification):
-    match classification:
-        case 'Yarn_Literal':
-            return 'Yarn'
-        case 'Numbr_Literal':
-            return 'Numbr'
-        case 'Noob_Literal':
-            return 'Noob'
-        case 'Numbar_Literal':
-            return 'Numbar'
-        case 'Troof_Literal':
-            return 'Troof'
-        case 'Arithmetic_Operation':
-            return 'Numbr'
-        case 'Boolean_Operation':
-            return 'Troof'
-        case 'Comparison_Operation':
-            return 'Troof'
-        case 'Relational_Operation':
-            return 'Troof'
-        case 'Concatenation':
-            return 'Yarn'
-        case 'Multiple_Arity_Boolean':
-            return 'Troof'
-
-
 def GetSymTableHead():
     global symtable
     return symtable
@@ -644,10 +618,10 @@ def arithmetic_op():
     if arg2[1] == "Yarn":
         arg2 = ImplicitYarnToNumber(arg2)
 
-        # if arg1[1] not in ['Numbr', 'Numbar']:
-        #     raise StopExecution("have given an invalid argument previously")
-        # if arg2[1] not in ['Numbr', 'Numbar']:
-        #     raise StopExecution("have given an invalid argument previously")
+    if arg1[1] not in ['Numbr', 'Numbar']:
+        raise StopExecution("have given an invalid argument previously")
+    if arg2[1] not in ['Numbr', 'Numbar']:
+        raise StopExecution("have given an invalid argument previously")
 
     match arithmetic_operation:
         case 'SUM OF':
