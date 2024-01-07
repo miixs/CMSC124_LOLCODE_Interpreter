@@ -1,13 +1,15 @@
 HAI
     WAZZUP
-        I HAS A x
-        I HAS A y
+        I HAS A x ITZ 1
+        I HAS A y ITZ 2
     BUHBYE
     
+OBTW
     VISIBLE "Value 1: "
     GIMMEH x
     VISIBLE "Value 2: "
     GIMMEH y
+TLDR
 
     BTW x==y
     VISIBLE BOTH SAEM x AN y
@@ -25,3 +27,4 @@ HAI
     VISIBLE DIFFRINT BIGGR OF x AN y AN x
     VISIBLE DIFFRINT x AN SMALLR OF x AN y
 KTHXBYE
+

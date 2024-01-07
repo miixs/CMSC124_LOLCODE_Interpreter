@@ -10,6 +10,7 @@ from print_list import Print_List
 file_path = ""
 filename = ""
 
+
 def show_output(printQ):
     current = printQ.head
     while current:
@@ -51,20 +52,18 @@ def run_program(filename):
 
         match symbol_type:
             case "Identifier":
-                if isfunc == 0: # NOT INSIDE FUNCTION
+                if isfunc == 0:  # NOT INSIDE FUNCTION
                     symbol_param = "Actual"
                     symtable.insert_symbol(symbol_name, symbol_param)
-                else: # INSIDE FUNCTION
+                else:  # INSIDE FUNCTION
                     symbol_param = "Formal"
                     symtable.insert_symbol(symbol_name, symbol_param)
-            case "Print_Statement":
-                symtable.insert_symbol("IT", "Actual")
             case "Start_Function_Statement":
                 isfunc = 1
             case "End_Function_Statement":
                 isfunc = 0
 
-
+        symtable.insert_symbol("IT", "Actual")
 
     # will only show lexemes if syntax is correct
     isParsed = parse(copy.deepcopy(lexemes), symtable, printQ)

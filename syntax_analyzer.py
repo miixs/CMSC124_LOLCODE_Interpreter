@@ -13,6 +13,7 @@ print_queue = Print_List()
 
 # ====================================== READING TOKENS ====================================
 
+
 def ReadTokens(lexemes):
     global tokens
     tokens = lexemes.tokens
@@ -38,7 +39,8 @@ def matchc(classification):
     print(f'lookahead is here: {look_ahead}')
     if look_ahead[1] == classification:
         if idtype != None:
-            print(f"{classification}: {look_ahead[0]} found of type {idtype.type}")
+            print(
+                f"{classification}: {look_ahead[0]} found of type {idtype.type}")
         else:
             print(f"{classification}: {look_ahead[0]} found")
         look_ahead = tokens.pop(0)
@@ -54,6 +56,7 @@ def SearchForFunction(funcName):
         if funcName in key:
             return value
     raise StopExecution(f'an unused/empty function')
+
 
 def AssignDataType(classification):
     match classification:
@@ -85,9 +88,11 @@ def GetSymTableHead():
     global symtable
     return symtable
 
+
 def GetFxnHead():
     global functions
     return functions
+
 
 def multiple_arity_args(param_type):
     matcht('YR')
@@ -148,7 +153,7 @@ def ImplicitArgToTroof(arg):
     if arg[1] == "Noob":
         return ('FAIL', 'Troof')
     elif arg[1] in ['Numbr', 'Numbar']:
-        if arg[0] > 0:
+        if arg[0] != 0:
             return ('WIN', 'Troof')
         else:
             return ('FAIL', 'Troof')
@@ -167,7 +172,7 @@ def ImplicitArgToYarn(arg):
         return ('', 'Yarn')
     else:
         return (str(arg[0]), 'Yarn')
-    
+
 
 # ====================================== EXPLICIT TYPECASTING ==========================================
 def ExplicitArgToNumbar(arg):
@@ -189,7 +194,9 @@ def ExplicitArgToNumbar(arg):
             else:
                 return float(0)
         case _:
-            raise StopExecution(f'given {argtype} cannot be typecast into NUMBAR')
+            raise StopExecution(
+                f'given {argtype} cannot be typecast into NUMBAR')
+
 
 def ExplicitArgToNumbr(arg):
     argtype = arg[0]
@@ -217,7 +224,9 @@ def ExplicitArgToNumbr(arg):
             if argval == 'FAIL':
                 return 0
         case _:
-            raise StopExecution(f'given {argtype} cannot be typecast into NUMBR')
+            raise StopExecution(
+                f'given {argtype} cannot be typecast into NUMBR')
+
 
 def ExplicitArgToTroof(arg):
     argtype = arg[0]
@@ -237,6 +246,7 @@ def ExplicitArgToTroof(arg):
     else:
         raise StopExecution(f'given {argtype} cannot be typecast into TROOF')
 
+
 def ExplicitArgToYarn(arg):
     argtype = arg[0]
     argval = arg[1]
@@ -248,8 +258,8 @@ def ExplicitArgToYarn(arg):
         case "Noob":
             return ''
         case _:
-            raise StopExecution(f'given {argtype} cannot be typecast into YARN')
-
+            raise StopExecution(
+                f'given {argtype} cannot be typecast into YARN')
 
 
 # ====================================== FUNCITONS FOR ABSTRACTIONS ====================================
@@ -391,7 +401,9 @@ def func_codesection(param_type, func_name):
 
 
 def codesection():
-    # literal()
+    global modify_node
+    head = GetSymTableHead()
+    modify_node = head.lookup_symbol('IT')
     while look_ahead[0] != 'KTHXBYE':
         match look_ahead[1]:
             case 'Input_Statement':
@@ -412,23 +424,62 @@ def codesection():
                 assignment()  # MIGHT BE BUGGY
             case 'Start_Function_Statement':
                 define_func()
-            case 'Arithmetic_Operation':
-                arithmetic_op()
-            case 'Boolean_Operation':
-                boolean_op()
-            case 'Comparison_Operation':
-                comparison_op()
-            case 'Relational_Operation':
-                relational_op()
+            # case 'Arithmetic_Operation':
+            #     modify_node.value, modify_node.data_type = arithmetic_op()
+            # case 'Boolean_Operation':
+            #     modify_node.value, modify_node.data_type = boolean_op()
+            # case 'Comparison_Operation':
+            #     modify_node.value, modify_node.data_type = comparison_op()
+            # case 'Relational_Operation':
+            #     modify_node.value, modify_node.data_type = relational_op()
             case 'Start_Function_Call':
                 function_call()
+            case 'Start_If_Else_Statement':
+                if_then()
             case 'Return':
                 break
             case _:
-                raise StopExecution(f'an excess {look_ahead[0]}')
+                modify_node.value, modify_node.data_type = expr()
             # case _:
             #     raise StopExecution('an excess/unknown command')
         codesection()
+
+
+def conditional_codeblock():
+    global modify_node
+    head = GetSymTableHead()
+    modify_node = head.lookup_symbol('IT')
+    while look_ahead[0] not in ['OIC', 'NO WAI', 'MEBBE']:
+        match look_ahead[1]:
+            case 'Input_Statement':
+                input()
+            case 'Print_Statement':
+                output('Actual')
+            case 'Multiple_Arity_Boolean':
+                multiple_arity_boolean()
+            case 'Concatenation':
+                concat()
+            case 'Start_Loop_Statement':
+                loop()
+            case 'Start_Switch_Case_Statement':
+                switch_case()
+            case 'Typecast_Operation':
+                typecast(1)
+            case 'Identifier':
+                assignment()  # MIGHT BE BUGGY
+            case 'Start_Function_Statement':
+                define_func()
+            case 'Start_Function_Call':
+                function_call()
+            case 'Start_If_Else_Statement':
+                if_then()
+            case 'Return':
+                break
+            case _:
+                modify_node.value, modify_node.data_type = expr()
+            # case _:
+            #     raise StopExecution('an excess/unknown command')
+        conditional_codeblock()
 
 
 def literal():
@@ -488,7 +539,8 @@ def typecast(type):
                 modify_node.data_type = "Yarn"
                 modify_node.value = new_value
             case _:
-                raise StopExecution(f'an invalid Literal Type for explicit typecasting')
+                raise StopExecution(
+                    f'an invalid Literal Type for explicit typecasting')
     elif look_ahead[1] == 'Type_Literal':
         literal_type = look_ahead[0]
         matchc('Type_Literal')
@@ -518,7 +570,8 @@ def typecast(type):
                 modify_node.data_type = "Yarn"
                 modify_node.value = new_value
             case _:
-                raise StopExecution(f'an invalid Literal Type for explicit typecasting')
+                raise StopExecution(
+                    f'an invalid Literal Type for explicit typecasting')
     elif look_ahead[1] == 'Identifier':
         raise StopExecution('missing a Literal Type for typecasting')
 
@@ -552,7 +605,8 @@ def assignment():
                 modify_node.data_type = "Yarn"
                 modify_node.value = new_value
             case _:
-                raise StopExecution(f'an invalid Literal Type for explicit typecasting')
+                raise StopExecution(
+                    f'an invalid Literal Type for explicit typecasting')
 
     elif look_ahead[0] == 'R':
         matcht('R')
@@ -631,7 +685,6 @@ def arithmetic_op():
         arg1 = ImplicitYarnToNumber(arg1)
     if arg2[1] == "Yarn":
         arg2 = ImplicitYarnToNumber(arg2)
-
 
         # if arg1[1] not in ['Numbr', 'Numbar']:
         #     raise StopExecution("have given an invalid argument previously")
@@ -804,6 +857,7 @@ def output(param_type):  # print
     print_args.clear()
     if look_ahead[0] == 'VISIBLE':
         matcht('VISIBLE')
+
         print_output()
         
 
@@ -814,7 +868,7 @@ def output(param_type):  # print
             modify_node.value = str(' '.join(print_args))
             modify_node.data_type = "Yarn"
             print_queue.insert_value(modify_node.value)
-        
+
 
 def print_output():  # print_arg
     arg = argument()
@@ -835,7 +889,7 @@ def define_func():
         # function name stored in global list
         head = GetSymTableHead()
         func_name = look_ahead[0]
-        
+
         # Create symbol table hidden value for function identifier
         fname = head.lookup_symbol(func_name)
         fname.type = "Function"
@@ -894,7 +948,7 @@ def function_call():
             print("Function called")
         else:
             raise StopExecution(f'an undeclared function {func_name}')
-        
+
         matchc('Identifier')
 
         # Match parameters with formal params if they exist
@@ -923,7 +977,7 @@ def function_call():
                     modify_node.value = args[0]
             else:
                 raise StopExecution(f'parameter mismatch')
-        
+
         # Get the lexemes of the function with matching name
         mkay = look_ahead # Stores MKAY if it exists, to be appended
         if mkay[0] != 'MKAY':
@@ -975,20 +1029,55 @@ def if_then():
     if look_ahead[0] == 'O RLY?':
         matcht('O RLY?')
         matcht('YA RLY')
-        func_codesection('', 'a')
-        if look_ahead[0] == 'MEBBE':
-            mebbe_block()
-        matcht('NO WAI')
-        func_codesection('', 'a')
+        condition_flag, troof_data_type = ImplicitArgToTroof(
+            (modify_node.value, modify_node.data_type))
+
+        # IF BLOCK RUNS
+        if condition_flag == 'WIN':
+            conditional_codeblock()
+            # IF-ELSE BLOCK COMPLETES
+            while look_ahead[0] != 'OIC':
+                matcht(look_ahead[0])
+            matcht(look_ahead[0])
+            return
+
+        else:
+            # IF BLOCK DOESNT RUN, GOES TO NEXT CONDITIONAL BLOCK
+            while look_ahead[0] not in ['MEBBE', 'NO WAI']:
+                matcht(look_ahead[0])
+
+        # MEBBE BLOCK
+        mebbe_ran = mebbe_block()
+        if mebbe_ran:
+            while look_ahead[0] != 'OIC':
+                matcht(look_ahead[0])
+
+        # ELSE BLOCK RUNS
+        else:
+            matcht('NO WAI')
+            conditional_codeblock()
+
+        # IF ELSE STATMENT FINISHES
         matcht('OIC')
 
 
 def mebbe_block():
     if look_ahead[0] == 'MEBBE':
         matcht('MEBBE')
-        expr()
-        func_codesection('', 'a')
-        mebbe_block()
+        condition_flag, troof_data_type = ImplicitArgToTroof(
+            expr())
+        # MEBBE BLOCK RUNS
+        if condition_flag == 'WIN':
+            conditional_codeblock()
+            while look_ahead[0] != 'NO WAI':
+                matcht(look_ahead[0])
+            return True
+
+        # LOOK FOR NEXT BLOCK
+        else:
+            while look_ahead[0] not in ['MEBBE', 'NO WAI']:
+                matcht(look_ahead[0])
+            return mebbe_block()
 
 
 def switch_case():
@@ -1027,15 +1116,16 @@ def loop():
                 iterator = modify_node.value
                 # print(temp_operand)
             else:
-                raise StopExecution(f'non-enumerable data type for loop operation')
+                raise StopExecution(
+                    f'non-enumerable data type for loop operation')
         else:
             raise StopExecution(f'looking for Numbr/Numbar for operation')
-        
+
         matchc('Identifier')
 
         # LOOK for the condition of the loop to be met by the _iterator, store it to a variable
         condition()
-        
+
         expr()
         loop_codesection()
         end_loop()
@@ -1044,6 +1134,7 @@ def loop():
 def end_loop():
     matcht('IM OUTTA YR')
     matchc('Identifier')
+
 
 def operation():
     if look_ahead[0] == 'UPPIN':
