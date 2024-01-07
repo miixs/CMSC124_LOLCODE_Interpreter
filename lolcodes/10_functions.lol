@@ -6,24 +6,143 @@ HAI
     BUHBYE
 
     HOW IZ I addNum YR x AN YR y
-        FOUND YR x
+        FOUND YR SUM OF x AN y
     IF U SAY SO
 
     HOW IZ I printName YR person
-        VISIBLE "Hello, " + person
-        GTFO
+        person R SMOOSH "Hello, " AN person
+        FOUND YR person
     IF U SAY SO
 
     HOW IZ I printNum YR x
-        FOUND YR x
+        GTFO
+    IF U SAY SO
+
+    HOW IZ I nullReturn
+        VISIBLE "what"
     IF U SAY SO
 
     I IZ addNum YR num1 AN YR SUM OF 5 AN 10 MKAY
     VISIBLE IT
 
+    I IZ printName YR name MKAY
+    VISIBLE IT
+
+    I IZ printNum YR num2 MKAY
+    VISIBLE IT
+
+    I IZ nullReturn MKAY
+    VISIBLE IT
+
     VISIBLE "wazzap"
 
 KTHXBYE
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

@@ -4,6 +4,7 @@ class Functions_Node:
         self.data_type = ""
         self.args = []
         self.lexemes = []
+        self.returned = False
         self.next = None
 
 class Functions:
