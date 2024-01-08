@@ -12,7 +12,7 @@ HAI
 
 	VISIBLE "Choice: "
 
-	choice ITZ 3
+	choice
 	WTF?
 		OMG 1
 			VISIBLE "Enter birth year: "
@@ -36,6 +36,7 @@ HAI
 	OIC
 
 KTHXBYE
+
 
 
 
