@@ -13,6 +13,8 @@ func_tokens = {}
 print_queue = Print_List()
 
 # ====================================== HELPER FOR INPUT ================================
+
+
 class PauseForInput:
     def __init__(self):
         self.input = ''
@@ -121,6 +123,7 @@ def AssignDataType(classification):
 def GetWindow():
     global root
     return root
+
 
 def GetTerminal():
     global terminal
@@ -475,6 +478,7 @@ def codesection(type):
             case 'Input_Statement':
                 input('Actual')
             case 'Print_Statement':
+                print("went here")
                 output('Actual')
             case 'Multiple_Arity_Boolean':
                 multiple_arity_boolean()
@@ -804,7 +808,7 @@ def comparison_op():
         if arg1[1] != arg2[1] or (arg1[1] not in ['Numbr', 'Numbar']):
             raise StopExecution(
                 "that the arguments given before are not both NUMBRs/NUMBARs")
-        
+
         match comparison_operation:
             case 'BOTH SAEM':
                 return ('WIN', 'Troof') if arg1[0] == arg2[0] else ('FAIL', 'Troof')
@@ -1065,10 +1069,10 @@ def return_noob(param_type):
 
 def input(param_type):
     global modify_node
-    
+
     if look_ahead[0] == 'GIMMEH':
         matcht('GIMMEH')
-        
+
         if param_type == "Actual":
             input_helper = PauseForInput()
             st_ident = look_ahead[0]
@@ -1088,7 +1092,7 @@ def input(param_type):
             modify_node.data_type = "Yarn"
 
             print("Input Data:", input_data)
-            
+
             input.unbind("<Return>", bind_key)
 
         matchc('Identifier')
@@ -1198,7 +1202,6 @@ def loop():
     lexemes_in_current_loop = []
     expression_lexeme = []
     head = GetSymTableHead()
-    # global args
 
     # run through the whole loop...
     if look_ahead[0] == 'IM IN YR':
@@ -1212,6 +1215,7 @@ def loop():
         # operation()
         matcht('YR')
         st_ident = look_ahead[0]
+        identifier_to_modify = head.lookup_symbol(st_ident)
         matcht(look_ahead[0])
         condition = look_ahead[0]
         matcht(look_ahead[0])
@@ -1221,17 +1225,9 @@ def loop():
 
         while look_ahead[0] not in ['GTFO', 'IM OUTTA YR']:
             lexemes_in_current_loop.append(look_ahead)
-            print("appended")
             matcht(look_ahead[0])
         lexemes_in_current_loop.append(look_ahead)
         matcht(look_ahead[0])
-
-        print("loop_label_start", loop_label_start)
-        print("operation", operation)
-        print("st_ident", st_ident)
-        print("condition", condition)
-        print("expression_lexeme", expression_lexeme)
-        print("loop_lex:", lexemes_in_current_loop)
 
         loop_label_end = look_ahead[0]
 
@@ -1244,16 +1240,16 @@ def loop():
             # IF TIL, EXECUTE THE LEXEMES WHILE EXPR IS FAIL
             case 'TIL':
                 while resulting_arg[0] == 'FAIL':
-                    resulting_arg = execute_loop(
-                        lexemes_in_current_loop, head.lookup_symbol(st_ident))
+                    execute_loop(lexemes_in_current_loop,
+                                 identifier_to_modify, operation)
+                    resulting_arg = execute_expression(expression_lexeme)
 
             # IF WILE, EXECUTE THE LEXEMES WHILE EXPR IS WIN
             case 'WILE':
-                print("RETURNING HERE asdada")
                 while resulting_arg[0] == 'WIN':
-                    print("WIL WILLEXECUTE")
-                    resulting_arg = execute_loop(
-                        lexemes_in_current_loop, head.lookup_symbol(st_ident))
+                    execute_loop(lexemes_in_current_loop,
+                                 identifier_to_modify, operation)
+                    resulting_arg = execute_expression(expression_lexeme)
 
         # LOOP FINISHES
         matcht(look_ahead[0])
@@ -1270,40 +1266,43 @@ def execute_expression(expression_lexeme):
         tokens.insert(0, lex)
     look_ahead = tokens.pop(0)
     print(look_ahead)
-
     print("tokens inexpr:", tokens)
 
     while look_ahead[0] != 'END':
         resulting_arg = expr()
     print("RESULTING ARGZ", resulting_arg)
-
-    matcht(look_ahead[0])
-
+    look_ahead = tokens[0]
+    print("beroe return:", tokens)
+    print("before returning:", tokens)
 
     return resulting_arg
 
 
 # EXECUTE LOOP SHOULD:
 # execute lexemes_in_current_loop, update the passed identifier_node, execute the expr based on updated value and return
-def execute_loop(lexemes_in_current_loop, identifier_to_modify):
+def execute_loop(lexemes_in_current_loop, identifier_to_modify, operation):
+    global look_ahead
     global tokens
     print("LOOP EXECUTED")
     for lex in reversed(lexemes_in_current_loop):
         tokens.insert(0, lex)
-    look_ahead = tokens[0]
-
+    print("tokensinloop:", tokens)
+    look_ahead = tokens.pop(0)
     codesection('loop')
-
-    matcht('IM OUTTA YR')
-    print(look_ahead)
+    look_ahead = tokens[0]
     print("tokens:", tokens)
+    match operation:
+        case 'UPPIN':
+            identifier_to_modify.value += 1
+        case 'NERFIN':
+            identifier_to_modify.value -= 1
+
     print(" >>>>", identifier_to_modify.name,
           identifier_to_modify.value, "<<<<")
 
-    pass
-
 
 # ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================
+
 
 def parse(lexemes, st, pq, text_widget, app):
     ReadTokens(lexemes)
