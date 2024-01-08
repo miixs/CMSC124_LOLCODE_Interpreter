@@ -200,6 +200,8 @@ def ExplicitArgToNumbar(arg):
                 return float(1)
             else:
                 return float(0)
+        case "Numbar":
+            return argval
         case _:
             raise StopExecution(
                 f'given {argtype} cannot be typecast into NUMBAR')
@@ -211,7 +213,7 @@ def ExplicitArgToNumbr(arg):
     match argtype:
         case "Numbar":
             new_int = int(argval)
-            print("NEW INTTTTTTTTTTTTTTTTTTTTTTTTTTTT: " + new_int)
+            # print("NEW INTTTTTTTTTTTTTTTTTTTTTTTTTTTT: " + new_int)
             return new_int
         case "Yarn":
             try:
@@ -230,6 +232,8 @@ def ExplicitArgToNumbr(arg):
                 return 1
             if argval == 'FAIL':
                 return 0
+        case "Numbr":
+            return argval
         case _:
             raise StopExecution(
                 f'given {argtype} cannot be typecast into NUMBR')
@@ -250,6 +254,8 @@ def ExplicitArgToTroof(arg):
             return "FAIL"
         else:
             return "WIN"
+    elif argtype == "Troof":
+        return argval
     else:
         raise StopExecution(f'given {argtype} cannot be typecast into TROOF')
 
@@ -264,6 +270,8 @@ def ExplicitArgToYarn(arg):
             return (str(argval))
         case "Noob":
             return ''
+        case "Yarn":
+            return argval
         case _:
             raise StopExecution(
                 f'given {argtype} cannot be typecast into YARN')
@@ -273,12 +281,9 @@ def ExplicitArgToYarn(arg):
 
 
 def codeblock():
+    func_declare()
     datasection()
     codesection('main')
-
-
-def func_codeblock():
-    func_codesection('')
 
 
 def datasection():
@@ -287,6 +292,14 @@ def datasection():
         var_declare()
         matcht('BUHBYE')
 
+
+def func_declare():
+    if look_ahead[1] == 'Start_Function_Statement':
+        define_func()
+        func_declare()
+    else: 
+        return
+    
 
 def var_declare():
     global modify_node
@@ -357,6 +370,9 @@ def loop_codesection():
 
 
 def func_codesection(param_type, func_name):
+    global modify_node
+    head = GetSymTableHead()
+    modify_node = head.lookup_symbol('IT')
     while look_ahead[0] != 'IF U SAY SO':
         match look_ahead[1]:
             case 'Input_Statement':
@@ -375,8 +391,6 @@ def func_codesection(param_type, func_name):
                 typecast(1)
             case 'Identifier':
                 assignment()  # MIGHT BE BUGGY
-            case 'Start_Function_Statement':
-                define_func()
             case 'Arithmetic_Operation':
                 arithmetic_op()
             case 'Boolean_Operation':
@@ -431,8 +445,6 @@ def codesection(type):
                 typecast(1)
             case 'Identifier':
                 assignment()  # MIGHT BE BUGGY
-            case 'Start_Function_Statement':
-                define_func()
             case 'Start_Function_Call':
                 function_call()
             case 'Start_If_Else_Statement':
@@ -592,8 +604,11 @@ def argument():
     match look_ahead[1]:
         case 'Identifier':
             matchc('Identifier')
-            id = symtable.lookup_symbol(argument_val)
-            return (id.value, id.data_type)
+            try:
+                id = symtable.lookup_symbol(argument_val)
+                return (id.value, id.data_type)
+            except:
+                raise StopExecution(f'that {argument_val} is an undeclared/uninitialized variable')
         case 'Yarn_Literal':
             matchc('Yarn_Literal')
             return (argument_val[1:-1], "Yarn")
@@ -650,10 +665,10 @@ def arithmetic_op():
     if arg2[1] == "Yarn":
         arg2 = ImplicitYarnToNumber(arg2)
 
-    if arg1[1] not in ['Numbr', 'Numbar']:
-        raise StopExecution("have given an invalid argument previously")
-    if arg2[1] not in ['Numbr', 'Numbar']:
-        raise StopExecution("have given an invalid argument previously")
+    # if arg1[1] not in ['Numbr', 'Numbar']:
+    #     raise StopExecution("have given an invalid argument previously")
+    # if arg2[1] not in ['Numbr', 'Numbar']:
+    #     raise StopExecution("have given an invalid argument previously")
 
     match arithmetic_operation:
         case 'SUM OF':

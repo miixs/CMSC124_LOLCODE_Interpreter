@@ -40,6 +40,7 @@ def run_program(filename):
     lexemes = Lexical_Analyzer(filename)
     symtable = Symbol_Table()
     printQ = Print_List()
+    variables = lexemes.variables
     lexemes.save_tokens()
     lexemes.remove_comments()
     if (handle_errors_lexeme(lexemes)):
@@ -50,11 +51,14 @@ def run_program(filename):
         symbol_name = token[0]
         symbol_type = token[1]
 
+        symtable.insert_symbol("IT", "Actual")
+
         match symbol_type:
             case "Identifier":
                 if isfunc == 0:  # NOT INSIDE FUNCTION
-                    symbol_param = "Actual"
-                    symtable.insert_symbol(symbol_name, symbol_param)
+                    if symbol_name in variables:
+                        symbol_param = "Actual"
+                        symtable.insert_symbol(symbol_name, symbol_param)
                 else:  # INSIDE FUNCTION
                     symbol_param = "Formal"
                     symtable.insert_symbol(symbol_name, symbol_param)
@@ -63,7 +67,7 @@ def run_program(filename):
             case "End_Function_Statement":
                 isfunc = 0
 
-        symtable.insert_symbol("IT", "Actual")
+        
 
     # will only show lexemes if syntax is correct
     isParsed = parse(copy.deepcopy(lexemes), symtable, printQ, gui_output)
