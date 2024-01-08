@@ -127,6 +127,8 @@ def GetKeywordToSignifyCodeBlockEnd(type):
             return ['OIC', 'OMG', 'OMGWTF', 'GTFO']
         case 'if-else':
             return ['OIC', 'MEBBE', 'NO WAI']
+        case 'loop':
+            return ['GTFO', 'IF U SAY SO']
         case 'main':
             return ['KTHXBYE']
 
@@ -323,52 +325,6 @@ def var_declare():
             modify_node.value = value
             modify_node.data_type = data_type
         var_declare()
-
-
-def loop_codesection():
-    while look_ahead[0] != 'IM OUTTA YR':
-        match look_ahead[1]:
-            case 'Input_Statement':
-                input()
-            case 'Print_Statement':
-                output()
-            case 'Multiple_Arity_Boolean':
-                multiple_arity_boolean()
-            case 'Concatenation':
-                concat()
-            case 'Start_Loop_Statement':
-                loop()
-            case 'Start_Switch_Case_Statement':
-                switch_case()
-            case 'Typecast_Operation':
-                typecast(1)
-            case 'Identifier':
-                assignment()  # MIGHT BE BUGGY
-            case 'Start_Function_Statement':
-                define_func()
-            case 'Arithmetic_Operation':
-                arithmetic_op()
-            case 'Boolean_Operation':
-                boolean_op()
-            case 'Comparison_Operation':
-                comparison_op()
-            case 'Relational_Operation':
-                relational_op()
-            case 'Else_Block':
-                break
-            case 'End_If_Else_Statement':
-                break
-            case 'Default_Block':
-                break
-            case 'End_Loop_Statement':
-                break
-            case 'Noob_Return':
-                return_noob()
-            case _:
-                raise StopExecution(f'an excess {look_ahead[0]}')
-            # case _:
-            #     raise StopExecution('an excess/unknown command')
-        loop_codesection()
 
 
 def func_codesection(param_type, func_name):
@@ -1124,60 +1080,123 @@ def omg_block(condition_set):
 
 
 def loop():
-    global modify_node
-    global args
+    head = GetSymTableHead()
+    lexemes_in_current_loop = []
+    expression_lexeme = []
+    # global args
+
+    # run through the whole loop...
     if look_ahead[0] == 'IM IN YR':
+        line_count = look_ahead[2]
         matcht('IM IN YR')
+        loop_label_start = look_ahead[0]
         matchc('Identifier')
-        operation()
+        operation = look_ahead[0]
+        matcht(look_ahead[0])
+        # operation()
         matcht('YR')
-
         st_ident = look_ahead[0]
-        head = GetSymTableHead()
-        modify_node = head.lookup_symbol(st_ident)
-        # [GLOBAL NODE] we are now looking at the correct node/symbol in the symtable
-        if modify_node:
-            if modify_node.data_type == 'Numbr' or modify_node.data_type == 'Numbar':
-                # if data_type can be cast to an enumerable type, assign it to an iterator var
-                iterator = modify_node.value
-                # print(temp_operand)
-            else:
-                raise StopExecution(
-                    f'non-enumerable data type for loop operation')
-        else:
-            raise StopExecution(f'looking for Numbr/Numbar for operation')
+        matcht(look_ahead[0])
+        condition = look_ahead[0]
+        matcht(look_ahead[0])
+        while look_ahead[2] == line_count:
+            expression_lexeme.append(look_ahead)
+            matcht(look_ahead[0])
 
-        matchc('Identifier')
+        while look_ahead[0] not in ['GTFO', 'IM OUTTA YR']:
+            lexemes_in_current_loop.append(look_ahead)
+            print("appended")
+            matcht(look_ahead[0])
+        lexemes_in_current_loop.append(look_ahead)
+        matcht(look_ahead[0])
 
-        # LOOK for the condition of the loop to be met by the _iterator, store it to a variable
-        condition()
+        print("loop_label_start", loop_label_start)
+        print("operation", operation)
+        print("st_ident", st_ident)
+        print("condition", condition)
+        print("expression_lexeme", expression_lexeme)
+        print("loop_lex:", lexemes_in_current_loop)
 
-        expr()
-        loop_codesection()
-        end_loop()
+        loop_label_end = look_ahead[0]
+
+        if loop_label_start != loop_label_end:
+            raise StopExecution('that loop names are different')
+
+        # match condition:
+            # IF TIL, EXECUTE THE LEXEMES WHILE EXPR IS FAIL
+        #     case 'TIL':
+        #         while resulting_arg[0] == 'FAIL':
+        #             resulting_arg = execute_loop(
+        #                 loop, head.lookup_symbol(st_ident))
+
+        # EXECUTE LOOP SHOULD:
+            # execute lexemes_in_current_loop, update the passed identifier_node, execute the expr based on updated value and return
+
+            # IF WILE, EXECUTE THE LEXEMES WHILE EXPR IS WIN
+        #     case 'WILE':
+        #         while resulting_arg[0] == 'WIN':
+        #             print("WIL WILLEXECUTE")
+        #             resulting_arg = execute_loop(
+        #                 operation, head.lookup_symbol(st_ident))
+
+        # LOOP FINISHES
+        matcht(look_ahead[0])
+        # return
 
 
-def end_loop():
-    matcht('IM OUTTA YR')
-    matchc('Identifier')
+def execute_loop(lexemes_in_current_loop, identifier_to_modify):
+    print("LOOP EXECUTED")
+    print(" >>>>", identifier_to_modify.name,
+          identifier_to_modify.value, "<<<<")
+
+    pass
+
+    # st_ident = look_ahead[0]
+    # head = GetSymTableHead()
+    # modify_node = head.lookup_symbol(st_ident)
+    # # [GLOBAL NODE] we are now looking at the correct node/symbol in the symtable
+    # if modify_node:
+    #     if modify_node.data_type == 'Numbr' or modify_node.data_type == 'Numbar':
+    #         # if data_type can be cast to an enumerable type, assign it to an iterator var
+    #         iterator = modify_node.value
+    #         # print(temp_operand)
+    #     else:
+    #         raise StopExecution(
+    #             f'non-enumerable data type for loop operation')
+    # else:
+    #     raise StopExecution(f'looking for Numbr/Numbar for operation')
+
+    # matchc('Identifier')
+
+    # # LOOK for the condition of the loop to be met by the _iterator, store it to a variable
+    # # condition()
+
+    # expr()
+    # loop_codesection()
+    # end_loop()
 
 
-def operation():
-    if look_ahead[0] == 'UPPIN':
-        matcht('UPPIN')
-
-    elif look_ahead[0] == 'NERFIN':
-        matcht('NERFIN')
+# def end_loop():
+#     matcht('IM OUTTA YR')
+#     matchc('Identifier')
 
 
-def condition():
-    if look_ahead[0] == 'TIL':
-        matcht('TIL')
-        return 'TIL'
+# def operation():
+#     if look_ahead[0] == 'UPPIN':
+#         matcht('UPPIN')
 
-    elif look_ahead[0] == 'WILE':
-        matcht('WILE')
-        return 'WILE'
+#     elif look_ahead[0] == 'NERFIN':
+#         matcht('NERFIN')
+
+
+# def condition():
+#     if look_ahead[0] == 'TIL':
+#         matcht('TIL')
+#         return 'TIL'
+
+#     elif look_ahead[0] == 'WILE':
+#         matcht('WILE')
+#         return 'WILE'
 
 
 # ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================
