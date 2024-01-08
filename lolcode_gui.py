@@ -11,13 +11,13 @@ file_path = ""
 filename = ""
 
 
-# def show_output(printQ):
-#     current = printQ.head
-#     while current:
-#         gui_output.insert(
-#             tk.END, f'{current.value}\n'
-#         )
-#         current = current.next
+def show_output(printQ):
+    current = printQ.head
+    while current:
+        gui_output.insert(
+            tk.END, f'{current.value}\n'
+        )
+        current = current.next
 
 # def show_success():
 #     gui_output.insert(
