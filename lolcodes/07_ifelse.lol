@@ -11,7 +11,7 @@ HAI
 	VISIBLE "0. Exit"
 
 	VISIBLE "Choice: "
-	BTW GIMMEH choice
+	GIMMEH choice
 
 	BOTH SAEM choice AN 1
 	O RLY?
@@ -45,6 +45,8 @@ TLDR
 	OIC
 
 KTHXBYE
+
+
 
 
 

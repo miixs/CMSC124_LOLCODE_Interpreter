@@ -1,6 +1,6 @@
 HAI
 	WAZZUP
-		I HAS A choice
+		I HAS A choice ITZ 1
 		I HAS A input
 	BUHBYE
 	
@@ -11,7 +11,7 @@ HAI
 	VISIBLE "0. Exit"
 
 	VISIBLE "Choice: "
-	GIMMEH choice
+	BTW GIMMEH choice
 
 	choice
 	WTF?
@@ -37,3 +37,6 @@ HAI
 	OIC
 
 KTHXBYE
+
+
+
