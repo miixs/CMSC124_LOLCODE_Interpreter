@@ -36,6 +36,7 @@ def show_errors_syntax(token):
 
 
 def run_program(filename):
+    gui_output.delete(1.0, tk.END)
     isfunc = 0
     lexemes = Lexical_Analyzer(filename)
     symtable = Symbol_Table()
@@ -66,8 +67,6 @@ def run_program(filename):
                 isfunc = 1
             case "End_Function_Statement":
                 isfunc = 0
-
-        
 
     # will only show lexemes if syntax is correct
     isParsed = parse(copy.deepcopy(lexemes), symtable, printQ, gui_output)

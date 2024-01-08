@@ -12,7 +12,6 @@ HAI
 
 	VISIBLE "Choice: "
 
-	choice R 2
 	choice
 	WTF?
 		OMG 1
@@ -37,6 +36,9 @@ HAI
 	OIC
 
 KTHXBYE
+
+
+
 
 
 
