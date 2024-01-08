@@ -11,7 +11,47 @@ num1 R 4
 		VISIBLE num2
 	IM OUTTA YR asc
 
+	num2 R "Hello"
+
 KTHXBYE
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

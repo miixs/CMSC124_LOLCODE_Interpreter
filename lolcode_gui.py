@@ -59,7 +59,9 @@ def run_program(filename):
                 if isfunc == 0:  # NOT INSIDE FUNCTION
                     if symbol_name in variables:
                         symbol_param = "Actual"
-                        symtable.insert_symbol(symbol_name, symbol_param)
+                    else:
+                        symbol_param = "Loop"
+                    symtable.insert_symbol(symbol_name, symbol_param)
                 else:  # INSIDE FUNCTION
                     symbol_param = "Formal"
                     symtable.insert_symbol(symbol_name, symbol_param)

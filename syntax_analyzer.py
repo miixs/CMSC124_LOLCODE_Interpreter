@@ -165,7 +165,9 @@ def GetKeywordToSignifyCodeBlockEnd(type):
         case 'if-else':
             return ['OIC', 'MEBBE', 'NO WAI']
         case 'loop':
-            return ['GTFO', 'IF U SAY SO']
+            return ['IM OUTTA YR']
+        case 'expr':
+            return ['END']
         case 'main':
             return ['KTHXBYE']
 
@@ -645,18 +647,17 @@ def assignment():
     # standalone var
     else:
         id = head.lookup_symbol(st_ident)
+        print(id)
         modify_node.value, modify_node.data_type = id.value, id.data_type
         return
 
 
 def argument():
     argument_val = look_ahead[0]
-    print("argvalvalavl", argument_val, look_ahead)
+    # print("argvalvalavl", argument_val, look_ahead)
     match look_ahead[1]:
         case 'Identifier':
             try:
-                head = GetSymTableHead()
-                head.display_table()
                 id = symtable.lookup_symbol(argument_val)
                 print("idhere", id.name, id.value, id.data_type)
                 matchc('Identifier')
@@ -803,7 +804,7 @@ def comparison_op():
         if arg1[1] != arg2[1] or (arg1[1] not in ['Numbr', 'Numbar']):
             raise StopExecution(
                 "that the arguments given before are not both NUMBRs/NUMBARs")
-
+        
         match comparison_operation:
             case 'BOTH SAEM':
                 return ('WIN', 'Troof') if arg1[0] == arg2[0] else ('FAIL', 'Troof')
@@ -1082,6 +1083,7 @@ def input(param_type):
             window.mainloop()
 
             input_data = input_helper.return_input()
+            input_data = (f'"{input_data}')
 
             modify_node.value = str(input_data)
             modify_node.data_type = "Yarn"
@@ -1196,6 +1198,7 @@ def omg_block(condition_set):
 def loop():
     lexemes_in_current_loop = []
     expression_lexeme = []
+    head = GetSymTableHead()
     # global args
 
     # run through the whole loop...
@@ -1203,6 +1206,7 @@ def loop():
         line_count = look_ahead[2]
         matcht('IM IN YR')
         loop_label_start = look_ahead[0]
+        loop_node = head.lookup_symbol(loop_label_start)
         matchc('Identifier')
         operation = look_ahead[0]
         matcht(look_ahead[0])
@@ -1212,85 +1216,92 @@ def loop():
         matcht(look_ahead[0])
         condition = look_ahead[0]
         matcht(look_ahead[0])
-    while look_ahead[2] == line_count:
-        expression_lexeme.append(look_ahead)
-        matcht(look_ahead[0])
+        while look_ahead[2] == line_count:
+            expression_lexeme.append(look_ahead)
+            matcht(look_ahead[0])
 
-    while look_ahead[0] not in ['GTFO', 'IM OUTTA YR']:
+        while look_ahead[0] not in ['GTFO', 'IM OUTTA YR']:
+            lexemes_in_current_loop.append(look_ahead)
+            print("appended")
+            matcht(look_ahead[0])
         lexemes_in_current_loop.append(look_ahead)
-        print("appended")
         matcht(look_ahead[0])
-    lexemes_in_current_loop.append(look_ahead)
+
+        print("loop_label_start", loop_label_start)
+        print("operation", operation)
+        print("st_ident", st_ident)
+        print("condition", condition)
+        print("expression_lexeme", expression_lexeme)
+        print("loop_lex:", lexemes_in_current_loop)
+
+        loop_label_end = look_ahead[0]
+
+        if loop_label_start != loop_label_end:
+            raise StopExecution('that loop names are different')
+
+        resulting_arg = execute_expression(expression_lexeme)
+
+        match condition:
+            # IF TIL, EXECUTE THE LEXEMES WHILE EXPR IS FAIL
+            case 'TIL':
+                while resulting_arg[0] == 'FAIL':
+                    resulting_arg = execute_loop(
+                        lexemes_in_current_loop, head.lookup_symbol(st_ident))
+
+            # IF WILE, EXECUTE THE LEXEMES WHILE EXPR IS WIN
+            case 'WILE':
+                print("RETURNING HERE asdada")
+                while resulting_arg[0] == 'WIN':
+                    print("WIL WILLEXECUTE")
+                    resulting_arg = execute_loop(
+                        lexemes_in_current_loop, head.lookup_symbol(st_ident))
+
+        # LOOP FINISHES
+        matcht(look_ahead[0])
+        # return
+
+
+def execute_expression(expression_lexeme):
+    global tokens
+    global look_ahead
+    end = ('END', 'END', 0)
+    print("EXPR EXECUTED")
+    tokens.insert(0, end)
+    for lex in reversed(expression_lexeme):
+        tokens.insert(0, lex)
+    look_ahead = tokens.pop(0)
+    print(look_ahead)
+
+    print("tokens inexpr:", tokens)
+
+    while look_ahead[0] != 'END':
+        resulting_arg = expr()
+    print("RESULTING ARGZ", resulting_arg)
+
     matcht(look_ahead[0])
-
-    print("loop_label_start", loop_label_start)
-    print("operation", operation)
-    print("st_ident", st_ident)
-    print("condition", condition)
-    print("expression_lexeme", expression_lexeme)
-    print("loop_lex:", lexemes_in_current_loop)
-
-    loop_label_end = look_ahead[0]
-
-    if loop_label_start != loop_label_end:
-        raise StopExecution('that loop names are different')
     
-    resulting_arg = 1
 
-    match condition:
-        # IF TIL, EXECUTE THE LEXEMES WHILE EXPR IS FAIL
-        case 'TIL':
-            while resulting_arg[0] == 'FAIL':
-                resulting_arg = execute_loop(
-                    loop, head.lookup_symbol(st_ident))
-
-    # EXECUTE LOOP SHOULD:
-    #     execute lexemes_in_current_loop, update the passed identifier_node, execute the expr based on updated value and return
-
-        # IF WILE, EXECUTE THE LEXEMES WHILE EXPR IS WIN
-        case 'WILE':
-            while resulting_arg[0] == 'WIN':
-                print("WIL WILLEXECUTE")
-                resulting_arg = execute_loop(
-                    operation, head.lookup_symbol(st_ident))
-
-    # LOOP FINISHES
-    matcht(look_ahead[0])
-    # return
+    return resulting_arg
 
 
+# EXECUTE LOOP SHOULD:
+# execute lexemes_in_current_loop, update the passed identifier_node, execute the expr based on updated value and return
 def execute_loop(lexemes_in_current_loop, identifier_to_modify):
+    global tokens
     print("LOOP EXECUTED")
-    print(" >>>>", identifier_to_modify.name,
-            identifier_to_modify.value, "<<<<")
-    
+    for lex in reversed(lexemes_in_current_loop):
+        tokens.insert(0, lex)
+    look_ahead = tokens[0]
 
-    expr()
-    loop_codesection()
-    end_loop()
+    codesection('loop')
 
-
-def end_loop():
     matcht('IM OUTTA YR')
-    matchc('Identifier')
+    print(look_ahead)
+    print("tokens:", tokens)
+    print(" >>>>", identifier_to_modify.name,
+          identifier_to_modify.value, "<<<<")
 
-
-def operation():
-    if look_ahead[0] == 'UPPIN':
-        matcht('UPPIN')
-
-    elif look_ahead[0] == 'NERFIN':
-        matcht('NERFIN')
-
-
-def condition():
-    if look_ahead[0] == 'TIL':
-        matcht('TIL')
-        return 'TIL'
-
-    elif look_ahead[0] == 'WILE':
-        matcht('WILE')
-        return 'WILE'
+    pass
 
 
 # ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================

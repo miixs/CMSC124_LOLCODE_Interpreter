@@ -43,7 +43,7 @@ class Symbol_Table:
         print("{:<15} {:<15} {:<10}".format("Name", "Data Type", "Value"))
         print("-" * 25)
         while current_node:
-            if current_node.type not in ["Function", "Formal"]:
+            if current_node.type not in ["Function", "Formal", "Loop"]:
                 print("{:<15} {:<15} {:<10}".format(
                     current_node.name, current_node.data_type, current_node.value))
             current_node = current_node.next
