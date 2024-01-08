@@ -1,6 +1,7 @@
 from symbol_table import Symbol_Table
 from lolcode_functions import Functions
 from print_list import Print_List
+import tkinter as tk
 
 tokens = []
 look_ahead = ()
@@ -82,6 +83,11 @@ def AssignDataType(classification):
             return 'Yarn'
         case 'Multiple_Arity_Boolean':
             return 'Troof'
+
+
+def GetTerminal():
+    global terminal
+    return terminal
 
 
 def GetSymTableHead():
@@ -859,15 +865,13 @@ def output(param_type):  # print
         matcht('VISIBLE')
 
         print_output()
-        
-
         # Put VISIBLE output to Print List
         if param_type == 'Actual':
-            head = GetSymTableHead()
-            modify_node = head.lookup_symbol("IT")
-            modify_node.value = str(' '.join(print_args))
-            modify_node.data_type = "Yarn"
-            print_queue.insert_value(modify_node.value)
+            output = str(' '.join(print_args))
+            terminal = GetTerminal()
+            terminal.insert(
+                tk.END, f'{output}\n'
+            )
 
 
 def print_output():  # print_arg
@@ -1156,15 +1160,17 @@ def condition():
 
 # ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================
 
-def parse(lexemes, st, pq):
+def parse(lexemes, st, pq, text_widget):
     ReadTokens(lexemes)
     global look_ahead
     global symtable
     global functions
     global func_tokens
     global print_queue
+    global terminal
     func_tokens = lexemes.fxntokens
     # print(func_tokens)
+    terminal = text_widget
     symtable = st
     print_queue = pq
     look_ahead = tokens.pop(0)

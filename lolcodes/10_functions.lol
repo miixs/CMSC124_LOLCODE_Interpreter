@@ -3,6 +3,7 @@ HAI
         I HAS A name ITZ "Yani"
         I HAS A num1 ITZ 5
         I HAS A num2 ITZ SUM OF 3 AN num1
+        I HAS A input1
     BUHBYE
 
     HOW IZ I addNum YR x AN YR y
@@ -36,7 +37,15 @@ HAI
 
     VISIBLE "wazzap"
 
+    VISIBLE name + num1 + num2
+
 KTHXBYE
+
+
+
+
+
+
 
 
 

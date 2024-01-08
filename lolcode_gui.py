@@ -11,13 +11,13 @@ file_path = ""
 filename = ""
 
 
-def show_output(printQ):
-    current = printQ.head
-    while current:
-        gui_output.insert(
-            tk.END, f'{current.value}\n'
-        )
-        current = current.next
+# def show_output(printQ):
+#     current = printQ.head
+#     while current:
+#         gui_output.insert(
+#             tk.END, f'{current.value}\n'
+#         )
+#         current = current.next
 
 # def show_success():
 #     gui_output.insert(
@@ -66,13 +66,13 @@ def run_program(filename):
         symtable.insert_symbol("IT", "Actual")
 
     # will only show lexemes if syntax is correct
-    isParsed = parse(copy.deepcopy(lexemes), symtable, printQ)
+    isParsed = parse(copy.deepcopy(lexemes), symtable, printQ, gui_output)
     print("isparsed:", isParsed)
     if isParsed == None:
         show_lexemes(lexemes)
         symtable.display_table()
         printQ.display_printQueue()
-        show_output(printQ)
+        # show_output(printQ)
         show_symtable(symtable)
     else:
         handle_errors_syntax(isParsed)
