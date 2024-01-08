@@ -8,9 +8,11 @@ HAI
 
     truth IS NOW A TROOF
     GIMMEH monde
-    VISIBLE truth
+    VISIBLE SUM OF monde AN 5
 
 KTHXBYE
+
+
 
 
 

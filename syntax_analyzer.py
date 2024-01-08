@@ -1271,8 +1271,9 @@ def execute_expression(expression_lexeme):
     while look_ahead[0] != 'END':
         resulting_arg = expr()
     print("RESULTING ARGZ", resulting_arg)
-
-    matcht(look_ahead[0])
+    look_ahead = tokens[0]
+    print("beroe return:", tokens)
+    print("before returning:", tokens)
 
     return resulting_arg
 
