@@ -183,7 +183,7 @@ def ImplicitTroofToNumbr(arg):
 
 
 def ImplicitYarnToNumber(arg):
-    yarn_value = arg[0][1:-1]
+    yarn_value = arg[0]
     print("yarnvalue:", yarn_value, "arg:", arg)
     try:
         int_num = int(yarn_value)
@@ -217,11 +217,11 @@ def ImplicitArgToTroof(arg):
 def ImplicitArgToYarn(arg):
     print(arg[0])
     if arg[1] == "Noob":
-        return ('""', 'Yarn')
+        return ('', 'Yarn')
     if arg[1] == 'Yarn':
         return arg
     else:
-        return (f'"{str(arg[0])}"', 'Yarn')
+        return (str(arg[0]), 'Yarn')
 
 
 # ====================================== EXPLICIT TYPECASTING ==========================================
@@ -308,9 +308,9 @@ def ExplicitArgToYarn(arg):
     argval = arg[1]
     match argtype:
         case "Numbar":
-            return (f'"{str(argval)}"')
+            return str(argval)
         case "Numbr":
-            return (f'"{str(argval)}"')
+            return str(argval)
         case "Noob":
             return '""'
         case "Yarn":
@@ -667,7 +667,7 @@ def argument():
                     f'that {argument_val} is not a declared variable')
         case 'Yarn_Literal':
             matchc('Yarn_Literal')
-            return (argument_val, "Yarn")
+            return (argument_val[1:-1], "Yarn")
         case 'Numbr_Literal':
             matchc('Numbr_Literal')
             return (argument_val, "Numbr")
@@ -918,7 +918,7 @@ def print_output():  # print_arg
         arg = ImplicitArgToYarn(arg)
     except:
         raise StopExecution(f' cannot be cast to YARN for VISIBLE')
-    print_args.append(arg[0][1:-1])
+    print_args.append(arg[0])
     if look_ahead[0] == '+':
         matcht('+')
         print_output()
@@ -1083,7 +1083,6 @@ def input(param_type):
             window.mainloop()
 
             input_data = input_helper.return_input()
-            input_data = (f'"{input_data}')
 
             modify_node.value = str(input_data)
             modify_node.data_type = "Yarn"
@@ -1279,7 +1278,7 @@ def execute_expression(expression_lexeme):
     print("RESULTING ARGZ", resulting_arg)
 
     matcht(look_ahead[0])
-    
+
 
     return resulting_arg
 

@@ -1,22 +1,25 @@
 HAI
     WAZZUP
         BTW variable dec
-        I HAS A monde ITZ "hello"
+        I HAS A monde
         I HAS A num ITZ 17
+        I HAS A truth ITZ ""
     BUHBYE
 
-VISIBLE monde
-
+    truth IS NOW A TROOF
     GIMMEH monde
+    VISIBLE truth
 
-    VISIBLE SUM OF monde AN num
-    VISIBLE monde
-
-    GIMMEH num
-    GIMMEH monde
-
-    VISIBLE DIFF OF num AN monde
 KTHXBYE
+
+
+
+
+
+
+
+
+
 
 
 
