@@ -9,12 +9,12 @@
 
 ## BUGS 
 - SYMBOL TABLE WORKING FOUNDATION. PLZ report if may di na-catch
-- understand logic mejo spagetthi
-- edit GUI
-- FUNCTIONS SEMANTICS STILL NOT DONE
-- clearing of symtable every run
-- error checking for using uninitialized identifiers
-- how IT is being updated when printing non-expressions c/o yani
+- understand logic mejo spagetthi [OK]
+- edit GUI [OK]
+- FUNCTIONS SEMANTICS STILL NOT DONE [OK]
+- clearing of symtable every run [OK]
+- error checking for using uninitialized identifiers [OK]
+- how IT is being updated when printing non-expressions c/o yani [OK]
 
 
 ## FIXES

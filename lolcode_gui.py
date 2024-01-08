@@ -96,6 +96,7 @@ def open_file():
             text_widgets[0].delete(1.0, tk.END)
             # removes currently open lexemes from GUI
             text_widgets[1].delete(1.0, tk.END)
+            text_widgets[2].delete(1.0, tk.END)
             text_widgets[0].insert(tk.END, content)
             code_label.config(text=filename)
             root.title(f"LOL CODE Interpreter - {fp}")
