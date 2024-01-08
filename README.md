@@ -1,22 +1,34 @@
-# 124-ST4L-espino-luneza-tena-project
+# LOLCODE Interpreter for 124
 
-# gawa nalang din bagong branch if eedit
-## tapos merge merge ganon
+This serves as a project for partial fullfillment of the course CMSC 124 - Design and Implementation of Programming Language. The project itself is an interpreter for an "abstract" programming language, LOLCODE.
 
-# NEEDS 
-- gimmeh
-- loop
+## Table of Contents
+- [Features](#features)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Contributers](#contributers)
 
-## BUGS 
-- SYMBOL TABLE WORKING FOUNDATION. PLZ report if may di na-catch
-- understand logic mejo spagetthi [OK]
-- edit GUI [OK]
-- FUNCTIONS SEMANTICS STILL NOT DONE [OK]
-- clearing of symtable every run [OK]
-- error checking for using uninitialized identifiers [OK]
-- how IT is being updated when printing non-expressions c/o yani [OK]
+## Features
 
+The following features are integrated in our interpreter:
+- documentation
+- use of variables
+- printing
+- asking for user-input
+- deals with int, float, string, bool and null datatypes
+- only string manipulation is concatenation
+- arithmetic, boolean and comparison operations
+- typecasting and reassignment
+- flow-control statements: if-else, switch-case, loops
+- functions
 
-## FIXES
-- Symbol Table now only prints main variables (excludes function-declared variables and formal parameters) padouble check
-- DONE TYPECASTING (Explicit = stores to IT, reassignment = typecasts data type of original variable)
+## Installation
+
+LOLCODE Interpreter for 124 makes use of external libraries in python like tkinter. Users should make sure that the following dependencies are installed correctly. Such dependencies involve the following:
+  - tkinter
+    - installation [Windows]: pip install tk
+    - installation [Ubuntu]: sudo apt install python3-tk
+    
+## For further installation procedures, you can visit the official documentation for Tkinter
+[npm install](https://www.pythonguis.com/installation/install-tkinter-linux/)https://www.pythonguis.com/installation/install-tkinter-linux/
+https://docs.python.org/3/library/tkinter.html
