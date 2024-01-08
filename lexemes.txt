@@ -5,7 +5,7 @@
 ('ITZ', 'Var_Dec_Identifier', 3)
 ('"Yani"', 'Yarn_Literal', 3)
 ('I HAS A', 'Variable_Declaration', 4)
-('num1', 'Identifier', 4)
+('input', 'Identifier', 4)
 ('ITZ', 'Var_Dec_Identifier', 4)
 (5, 'Numbr_Literal', 4)
 ('I HAS A', 'Variable_Declaration', 5)
