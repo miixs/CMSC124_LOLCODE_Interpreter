@@ -440,7 +440,7 @@ def codesection(type):
             case 'Return':
                 break
             case _:
-                modify_node.value, modify_node.data_type = expr()
+                modify_node.value, modify_node.data_type = argument()
             # case _:
             #     raise StopExecution('an excess/unknown command')
         codesection(type)
@@ -542,11 +542,14 @@ def typecast(type):
 
 def assignment():
     global modify_node
+
     st_ident = look_ahead[0]
     head = GetSymTableHead()
-    modify_node = head.lookup_symbol(st_ident)
+
+    # continues to normal assignment
     matchc('Identifier')
     if look_ahead[0] == 'IS NOW A':
+        modify_node = head.lookup_symbol(st_ident)
         matcht('IS NOW A')
         literal_type = look_ahead[0]
         matchc('Type_Literal')
@@ -572,7 +575,9 @@ def assignment():
                 raise StopExecution(
                     f'an invalid Literal Type for explicit typecasting')
 
+    # typecast
     elif look_ahead[0] == 'R':
+        modify_node = head.lookup_symbol(st_ident)
         matcht('R')
         if look_ahead[0] == 'MAEK':
             typecast(0)
@@ -583,8 +588,12 @@ def assignment():
             print(arg)
             modify_node.data_type = arg[1]
             modify_node.value = arg[0]
+
+    # standalone var
     else:
-        raise StopExecution('hanging identifier before')
+        id = head.lookup_symbol(st_ident)
+        modify_node.value, modify_node.data_type = id.value, id.data_type
+        return
 
 
 def argument():
@@ -592,7 +601,9 @@ def argument():
     match look_ahead[1]:
         case 'Identifier':
             matchc('Identifier')
+            print('coed is nihere')
             id = symtable.lookup_symbol(argument_val)
+            print("asdasd", id.value, id.data_type)
             return (id.value, id.data_type)
         case 'Yarn_Literal':
             matchc('Yarn_Literal')
@@ -993,8 +1004,7 @@ def input():
         st_ident = look_ahead[0]
         head = GetSymTableHead()
         modify_node = head.lookup_symbol(st_ident)
-        
-        
+
 
 def if_then():
     if look_ahead[0] == 'O RLY?':

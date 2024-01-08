@@ -1,6 +1,6 @@
 HAI
 	WAZZUP
-		I HAS A choice ITZ 1
+		I HAS A choice ITZ 3
 		I HAS A input ITZ 100
 	BUHBYE
 	
@@ -12,7 +12,8 @@ HAI
 
 	VISIBLE "Choice: "
 
-	SUM OF 0 AN 0
+	choice R 2
+	choice
 	WTF?
 		OMG 1
 			VISIBLE "Enter birth year: "
@@ -36,22 +37,6 @@ HAI
 	OIC
 
 KTHXBYE
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
