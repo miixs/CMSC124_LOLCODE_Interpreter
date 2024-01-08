@@ -1,4 +1,4 @@
-![image](https://github.com/marcelluneza/124-ST4L-espino-luneza-tena-project/assets/125633594/73860413-d1b5-48dc-a56d-ce062960ace3)# LOLCODE Interpreter for 124
+# LOLCODE Interpreter for 124
 
 This serves as a project for partial fullfillment of the course CMSC 124 - Design and Implementation of Programming Language. The project itself is an interpreter for an "abstract" programming language, LOLCODE.
 
