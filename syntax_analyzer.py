@@ -613,10 +613,11 @@ def argument():
     match look_ahead[1]:
         case 'Identifier':
             matchc('Identifier')
-            print('coed is nihere')
-            id = symtable.lookup_symbol(argument_val)
-            print("asdasd", id.value, id.data_type)
-            return (id.value, id.data_type)
+            try:
+                id = symtable.lookup_symbol(argument_val)
+                return (id.value, id.data_type)
+            except:
+                raise StopExecution(f'that {argument_val} is not a declared variable')
         case 'Yarn_Literal':
             matchc('Yarn_Literal')
             return (argument_val[1:-1], "Yarn")
@@ -673,10 +674,10 @@ def arithmetic_op():
     if arg2[1] == "Yarn":
         arg2 = ImplicitYarnToNumber(arg2)
 
-    # if arg1[1] not in ['Numbr', 'Numbar']:
-    #     raise StopExecution("have given an invalid argument previously")
-    # if arg2[1] not in ['Numbr', 'Numbar']:
-    #     raise StopExecution("have given an invalid argument previously")
+    if arg1[1] not in ['Numbr', 'Numbar'] and arg1[1] != '':
+        raise StopExecution("have given an invalid argument previously")
+    if arg2[1] not in ['Numbr', 'Numbar'] and arg2[1] != '':
+        raise StopExecution("have given an invalid argument previously")
 
     match arithmetic_operation:
         case 'SUM OF':

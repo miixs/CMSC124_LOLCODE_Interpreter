@@ -42,7 +42,16 @@ HAI
 
     num1 IS NOW A NUMBR
 
+    VISIBLE random
+
 KTHXBYE
+
+
+
+
+
+
+
 
 
 
