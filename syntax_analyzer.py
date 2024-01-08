@@ -651,11 +651,15 @@ def assignment():
 
 def argument():
     argument_val = look_ahead[0]
+    print("argvalvalavl", argument_val, look_ahead)
     match look_ahead[1]:
         case 'Identifier':
-            matchc('Identifier')
             try:
+                head = GetSymTableHead()
+                head.display_table()
                 id = symtable.lookup_symbol(argument_val)
+                print("idhere", id.name, id.value, id.data_type)
+                matchc('Identifier')
                 return (id.value, id.data_type)
             except:
                 raise StopExecution(
@@ -687,8 +691,8 @@ def expr():
             return (boolean_op())
         case 'Comparison_Operation':
             return (comparison_op())
-        case 'Relational_Operation':
-            return (relational_op())
+        # case 'Relational_Operation':
+        #     return (relational_op())
         case 'Concatenation':
             return (concat())
         case 'Multiple_Arity_Boolean':
@@ -817,9 +821,10 @@ def relational_op(comparison_operation, arg1):
     arg1_v2 = argument()
     matcht('AN')
 
+    print("asdcodeinhereas")
     arg2 = argument()
 
-    print("rel args", arg1[1], arg2[1])
+    print("rel args", arg1, arg1_v2, arg2)
     if arg1_v2[1] != arg2[1] or arg1_v2[1] not in ['Numbr', 'Numbar']:
         raise StopExecution(
             "that the arguments given before are not both NUMBRs/NUMBARs")
@@ -833,6 +838,10 @@ def relational_op(comparison_operation, arg1):
             return (
                 'WIN', 'Troof') if arg1[0] == arg2[0] or arg1[0] > arg2[0] else ('FAIL', 'Troof')
         case ('BOTH SAEM', 'SMALLR OF'):
+            # returns here
+            print("return here")
+            print((
+                'WIN', 'Troof') if arg1[0] == arg2[0] or arg1[0] < arg2[0] else ('FAIL', 'Troof'))
             return (
                 'WIN', 'Troof') if arg1[0] == arg2[0] or arg1[0] < arg2[0] else ('FAIL', 'Troof')
         case ('DIFFRINT', 'BIGGR OF'):
@@ -841,6 +850,8 @@ def relational_op(comparison_operation, arg1):
         case ('DIFFRINT', 'SMALLR OF'):
             return (
                 'WIN', 'Troof') if arg1[0] != arg2[0] and arg1[0] < arg2[0] else ('FAIL', 'Troof')
+
+    print("didnt return anything")
 
 
 def multi_arity(mode):
@@ -1183,7 +1194,6 @@ def omg_block(condition_set):
 
 
 def loop():
-    head = GetSymTableHead()
     lexemes_in_current_loop = []
     expression_lexeme = []
     # global args

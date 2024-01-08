@@ -4,6 +4,7 @@ HAI
 		I HAS A num2
 	BUHBYE
 	
+num1 R 4
 	num2 R 0
 
 	IM IN YR asc UPPIN YR num2 WILE BOTH SAEM num2 AN SMALLR OF num2 AN num1
@@ -11,6 +12,7 @@ HAI
 	IM OUTTA YR asc
 
 KTHXBYE
+
 
 
 
