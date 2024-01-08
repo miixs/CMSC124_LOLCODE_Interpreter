@@ -568,11 +568,15 @@ def assignment():
 
 def argument():
     argument_val = look_ahead[0]
+    print("argvalvalavl", argument_val, look_ahead)
     match look_ahead[1]:
         case 'Identifier':
-            matchc('Identifier')
             try:
+                head = GetSymTableHead()
+                head.display_table()
                 id = symtable.lookup_symbol(argument_val)
+                print("idhere", id.name, id.value, id.data_type)
+                matchc('Identifier')
                 return (id.value, id.data_type)
             except:
                 raise StopExecution(
@@ -604,8 +608,8 @@ def expr():
             return (boolean_op())
         case 'Comparison_Operation':
             return (comparison_op())
-        case 'Relational_Operation':
-            return (relational_op())
+        # case 'Relational_Operation':
+        #     return (relational_op())
         case 'Concatenation':
             return (concat())
         case 'Multiple_Arity_Boolean':
@@ -734,9 +738,10 @@ def relational_op(comparison_operation, arg1):
     arg1_v2 = argument()
     matcht('AN')
 
+    print("asdcodeinhereas")
     arg2 = argument()
 
-    print("rel args", arg1[1], arg2[1])
+    print("rel args", arg1, arg1_v2, arg2)
     if arg1_v2[1] != arg2[1] or arg1_v2[1] not in ['Numbr', 'Numbar']:
         raise StopExecution(
             "that the arguments given before are not both NUMBRs/NUMBARs")
@@ -750,6 +755,10 @@ def relational_op(comparison_operation, arg1):
             return (
                 'WIN', 'Troof') if arg1[0] == arg2[0] or arg1[0] > arg2[0] else ('FAIL', 'Troof')
         case ('BOTH SAEM', 'SMALLR OF'):
+            # returns here
+            print("return here")
+            print((
+                'WIN', 'Troof') if arg1[0] == arg2[0] or arg1[0] < arg2[0] else ('FAIL', 'Troof'))
             return (
                 'WIN', 'Troof') if arg1[0] == arg2[0] or arg1[0] < arg2[0] else ('FAIL', 'Troof')
         case ('DIFFRINT', 'BIGGR OF'):
@@ -758,6 +767,8 @@ def relational_op(comparison_operation, arg1):
         case ('DIFFRINT', 'SMALLR OF'):
             return (
                 'WIN', 'Troof') if arg1[0] != arg2[0] and arg1[0] < arg2[0] else ('FAIL', 'Troof')
+
+    print("didnt return anything")
 
 
 def multi_arity(mode):
@@ -971,8 +982,9 @@ def return_noob(param_type):
 def input():
     if look_ahead[0] == 'GIMMEH':
         matcht('GIMMEH')
-        #get_line()
+        # get_line()
         matchc('Identifier')
+
 
 def get_line(event):
     terminal = GetTerminal()
@@ -980,7 +992,7 @@ def get_line(event):
     text_content = text_widget.get("1.0", tk.END)
     lines = text_content.split('\n')
     last_line = lines[-2] if lines[-1] == '' else lines[-1]
-    print("last line:", last_line)    
+    print("last line:", last_line)
 
 
 def if_then():
@@ -1084,7 +1096,6 @@ def omg_block(condition_set):
 
 
 def loop():
-    head = GetSymTableHead()
     lexemes_in_current_loop = []
     expression_lexeme = []
     # global args
@@ -1126,84 +1137,66 @@ def loop():
         if loop_label_start != loop_label_end:
             raise StopExecution('that loop names are different')
 
+        resulting_arg = execute_expression(expression_lexeme)
+
         # match condition:
-            # IF TIL, EXECUTE THE LEXEMES WHILE EXPR IS FAIL
+        #     # IF TIL, EXECUTE THE LEXEMES WHILE EXPR IS FAIL
         #     case 'TIL':
         #         while resulting_arg[0] == 'FAIL':
         #             resulting_arg = execute_loop(
-        #                 loop, head.lookup_symbol(st_ident))
+        #                 lexemes_in_current_loop, head.lookup_symbol(st_ident))
 
-        # EXECUTE LOOP SHOULD:
-            # execute lexemes_in_current_loop, update the passed identifier_node, execute the expr based on updated value and return
-
-            # IF WILE, EXECUTE THE LEXEMES WHILE EXPR IS WIN
+        #     # IF WILE, EXECUTE THE LEXEMES WHILE EXPR IS WIN
         #     case 'WILE':
         #         while resulting_arg[0] == 'WIN':
         #             print("WIL WILLEXECUTE")
         #             resulting_arg = execute_loop(
-        #                 operation, head.lookup_symbol(st_ident))
+        #                 lexemes_in_current_loop, head.lookup_symbol(st_ident))
 
         # LOOP FINISHES
         matcht(look_ahead[0])
         # return
 
 
+def execute_expression(expression_lexeme):
+    global tokens
+    global look_ahead
+    print("EXPR EXECUTED")
+    for lex in reversed(expression_lexeme):
+        tokens.insert(0, lex)
+    print(tokens)
+    look_ahead = tokens.pop(0)
+    print(look_ahead)
+
+    print("tokens inexpr:", tokens)
+
+    resulting_arg = codesection('loop')
+    print("RESULTING ARGZ", resulting_arg)
+
+    return resulting_arg
+
+
+# EXECUTE LOOP SHOULD:
+# execute lexemes_in_current_loop, update the passed identifier_node, execute the expr based on updated value and return
 def execute_loop(lexemes_in_current_loop, identifier_to_modify):
+    global tokens
     print("LOOP EXECUTED")
+    for lex in reversed(lexemes_in_current_loop):
+        tokens.insert(0, lex)
+    look_ahead = tokens[0]
+
+    codesection('loop')
+
+    matcht('IM OUTTA YR')
+    print(look_ahead)
+    print("tokens:", tokens)
     print(" >>>>", identifier_to_modify.name,
           identifier_to_modify.value, "<<<<")
 
     pass
 
-    # st_ident = look_ahead[0]
-    # head = GetSymTableHead()
-    # modify_node = head.lookup_symbol(st_ident)
-    # # [GLOBAL NODE] we are now looking at the correct node/symbol in the symtable
-    # if modify_node:
-    #     if modify_node.data_type == 'Numbr' or modify_node.data_type == 'Numbar':
-    #         # if data_type can be cast to an enumerable type, assign it to an iterator var
-    #         iterator = modify_node.value
-    #         # print(temp_operand)
-    #     else:
-    #         raise StopExecution(
-    #             f'non-enumerable data type for loop operation')
-    # else:
-    #     raise StopExecution(f'looking for Numbr/Numbar for operation')
-
-    # matchc('Identifier')
-
-    # # LOOK for the condition of the loop to be met by the _iterator, store it to a variable
-    # # condition()
-
-    # expr()
-    # loop_codesection()
-    # end_loop()
-
-
-# def end_loop():
-#     matcht('IM OUTTA YR')
-#     matchc('Identifier')
-
-
-# def operation():
-#     if look_ahead[0] == 'UPPIN':
-#         matcht('UPPIN')
-
-#     elif look_ahead[0] == 'NERFIN':
-#         matcht('NERFIN')
-
-
-# def condition():
-#     if look_ahead[0] == 'TIL':
-#         matcht('TIL')
-#         return 'TIL'
-
-#     elif look_ahead[0] == 'WILE':
-#         matcht('WILE')
-#         return 'WILE'
-
-
 # ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================
+
 
 def parse(lexemes, st, pq, text_widget):
     ReadTokens(lexemes)
