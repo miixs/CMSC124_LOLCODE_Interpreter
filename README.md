@@ -5,8 +5,6 @@ This serves as a project for partial fullfillment of the course CMSC 124 - Desig
 ## Table of Contents
 - [Features](#features)
 - [Installation](#installation)
-- [Usage](#usage)
-- [Contributers](#contributers)
 
 ## Features
 
@@ -29,6 +27,6 @@ LOLCODE Interpreter for 124 makes use of external libraries in python like tkint
     - installation [Windows]: pip install tk
     - installation [Ubuntu]: sudo apt install python3-tk
     
-## For further installation procedures, you can visit the official documentation for Tkinter
-[npm install](https://www.pythonguis.com/installation/install-tkinter-linux/)https://www.pythonguis.com/installation/install-tkinter-linux/
-https://docs.python.org/3/library/tkinter.html
+### For further installation procedures, you can visit the official documentation for Tkinter
+  - [npm install](https://www.pythonguis.com/installation/install-tkinter-linux/)https://www.pythonguis.com/installation/install-tkinter-linux/
+  - https://docs.python.org/3/library/tkinter.html
