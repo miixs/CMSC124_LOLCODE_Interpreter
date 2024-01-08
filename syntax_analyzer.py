@@ -954,10 +954,16 @@ def return_noob(param_type):
 
 
 def input():
+    global modify_node
     if look_ahead[0] == 'GIMMEH':
         matcht('GIMMEH')
         matchc('Identifier')
 
+        st_ident = look_ahead[0]
+        head = GetSymTableHead()
+        modify_node = head.lookup_symbol(st_ident)
+        
+        
 
 def if_then():
     if look_ahead[0] == 'O RLY?':
