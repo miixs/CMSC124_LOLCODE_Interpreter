@@ -1013,14 +1013,18 @@ def return_noob(param_type):
 
 
 def input():
-    global modify_node
     if look_ahead[0] == 'GIMMEH':
         matcht('GIMMEH')
+        #get_line()
         matchc('Identifier')
 
-        st_ident = look_ahead[0]
-        head = GetSymTableHead()
-        modify_node = head.lookup_symbol(st_ident)
+def get_line(event):
+    terminal = GetTerminal()
+    text_widget = terminal
+    text_content = text_widget.get("1.0", tk.END)
+    lines = text_content.split('\n')
+    last_line = lines[-2] if lines[-1] == '' else lines[-1]
+    print("last line:", last_line)    
 
 
 def if_then():
