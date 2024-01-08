@@ -2,17 +2,26 @@ HAI
     WAZZUP
         BTW variable dec
         I HAS A monde
-        I HAS A num ITZ 17
-        I HAS A name ITZ "seventeen"
-        I HAS A fnum ITZ 17.0
-        I HAS A flag ITZ WIN
-        
-        I HAS A sum ITZ SUM OF num AN 13
-        I HAS A diff ITZ DIFF OF 3 AN 17
-        I HAS A prod ITZ PRODUKT OF 3 AN 4
-        I HAS A quo ITZ QUOSHUNT OF 4 AN 5
+        I HAS A num1
+        I HAS A num2
+        I HAS A num3 ITZ 5
     BUHBYE
+
+    VISIBLE "Enter monde:"
+    GIMMEH monde
+
+    VISIBLE "Enter num1:"
+    GIMMEH num1
+
+    VISIBLE "Enter num2:"
+    GIMMEH num2
+
+    SUM OF monde AN BIGGR OF num1 AN num2
+    VISIBLE IT
 KTHXBYE
+
+
+
 
 
 
