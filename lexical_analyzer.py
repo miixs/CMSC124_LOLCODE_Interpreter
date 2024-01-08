@@ -5,6 +5,7 @@ class Lexical_Analyzer:
     def __init__(self, filename):
         self.tokens = []
         self.fxntokens = {}
+        self.variables = []
         self.read_program(filename)
         print(self.lolcode)
         self.tokenize()
@@ -107,6 +108,7 @@ class Lexical_Analyzer:
         matches = regex.finditer(self.lolcode)
 
         fxn_flag = 0
+        var_flag = 0
         isfunc_name = 0
 
         for match in matches:
@@ -124,6 +126,9 @@ class Lexical_Analyzer:
                 token = int(match.group(classification))
             if classification == 'Numbar_Literal':
                 token = float(match.group(classification))
+            if classification == 'Variable_Declaration':
+                current_key = token
+                var_flag = 1
             if isfunc_name == 1:
                 function_line = line_count
                 isfunc_name = 0
@@ -136,6 +141,9 @@ class Lexical_Analyzer:
                 fxn_flag = 0
                 if len(self.fxntokens) > 0:
                     self.fxntokens[current_key].append(('IF U SAY SO', 'End_Function_Statement', line_count))
+            if var_flag == 1 and token != current_key:
+                self.variables.append((token))
+                var_flag = 0
             if fxn_flag == 1 and classification != 'Start_Function_Statement' and line_count != function_line:
                 # print(current_key)
                 self.fxntokens[current_key].append((token, classification, line_count))
@@ -143,6 +151,8 @@ class Lexical_Analyzer:
         print(self.tokens)
         print("======================================================================")
         print(self.fxntokens)
+        print("======================================================================")
+        print(self.variables)
         # self.handle_spelling_error(RE_keywords)
 
     def display_tokens(self):
