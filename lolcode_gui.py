@@ -69,7 +69,7 @@ def run_program(filename):
                 isfunc = 0
 
     # will only show lexemes if syntax is correct
-    isParsed = parse(copy.deepcopy(lexemes), symtable, printQ, gui_output)
+    isParsed = parse(copy.deepcopy(lexemes), symtable, printQ, gui_output, root)
     print("isparsed:", isParsed)
     if isParsed == None:
         show_lexemes(lexemes)

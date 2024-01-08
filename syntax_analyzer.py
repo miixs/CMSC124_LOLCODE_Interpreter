@@ -12,6 +12,28 @@ print_args = []
 func_tokens = {}
 print_queue = Print_List()
 
+# ====================================== HELPER FOR INPUT ================================
+class PauseForInput:
+    def __init__(self):
+        self.input = ''
+
+    def get_input(self, *args):
+        widget = GetTerminal()
+        window = GetWindow()
+        text = widget.get("1.0", tk.END).strip()
+        text = text.split('\n')[-1]
+        print("Attempting to input this:", str(text))
+        if text:
+            self.input = str(text)
+            window.after(20, self.resume_program())
+
+    def resume_program(self):
+        window = GetWindow()
+        window.quit()
+
+    def return_input(self):
+        return self.input
+
 # ====================================== READING TOKENS ====================================
 
 
@@ -85,16 +107,20 @@ def AssignDataType(classification):
             return 'Troof'
 
 
-def get_Input(event):
-    widget = GetTerminal()
-    text_content = widget.get("1.0", tk.END)
-    lines = text_content.split('\n')
-    input = lines[-2] if lines[-1] == '' else lines[-1]
+# def get_Input(event):
+#     widget = GetTerminal()
+#     text_content = widget.get("1.0", tk.END)
+#     lines = text_content.split('\n')
+#     input = lines[-2] if lines[-1] == '' else lines[-1]
 
-    print("Input:", input)
+#     print("Input:", input)
 
-    return input
+#     return input
 
+
+def GetWindow():
+    global root
+    return root
 
 def GetTerminal():
     global terminal
@@ -690,9 +716,9 @@ def arithmetic_op():
     if arg2[1] == "Yarn":
         arg2 = ImplicitYarnToNumber(arg2)
 
-    if arg1[1] not in ['Numbr', 'Numbar'] and arg1[1] != '':
+    if arg1[1] not in ['Numbr', 'Numbar', '']:
         raise StopExecution("have given an invalid argument previously")
-    if arg2[1] not in ['Numbr', 'Numbar'] and arg2[1] != '':
+    if arg2[1] not in ['Numbr', 'Numbar', '']:
         raise StopExecution("have given an invalid argument previously")
 
     match arithmetic_operation:
@@ -1027,22 +1053,32 @@ def return_noob(param_type):
 
 def input(param_type):
     global modify_node
+    
     if look_ahead[0] == 'GIMMEH':
         matcht('GIMMEH')
         
         if param_type == "Actual":
-
+            input_helper = PauseForInput()
             st_ident = look_ahead[0]
             head = GetSymTableHead()
             modify_node = head.lookup_symbol(st_ident)
 
             # Check terminal for the next line
             input = GetTerminal()
-            input_data = input.bind("<Return>", get_Input)
+            window = GetWindow()
+            bind_key = input.bind("<Return>", input_helper.get_input)
+
+            window.mainloop()
+
+            input_data = input_helper.return_input()
 
             modify_node.value = str(input_data)
             modify_node.data_type = "Yarn"
+
+            print("Input Data:", input_data)
             
+            input.unbind("<Return>", bind_key)
+
         matchc('Identifier')
 
 
@@ -1166,109 +1202,90 @@ def loop():
         matcht(look_ahead[0])
         condition = look_ahead[0]
         matcht(look_ahead[0])
-        while look_ahead[2] == line_count:
-            expression_lexeme.append(look_ahead)
-            matcht(look_ahead[0])
+    while look_ahead[2] == line_count:
+        expression_lexeme.append(look_ahead)
+        matcht(look_ahead[0])
 
-        while look_ahead[0] not in ['GTFO', 'IM OUTTA YR']:
-            lexemes_in_current_loop.append(look_ahead)
-            print("appended")
-            matcht(look_ahead[0])
+    while look_ahead[0] not in ['GTFO', 'IM OUTTA YR']:
         lexemes_in_current_loop.append(look_ahead)
+        print("appended")
         matcht(look_ahead[0])
+    lexemes_in_current_loop.append(look_ahead)
+    matcht(look_ahead[0])
 
-        print("loop_label_start", loop_label_start)
-        print("operation", operation)
-        print("st_ident", st_ident)
-        print("condition", condition)
-        print("expression_lexeme", expression_lexeme)
-        print("loop_lex:", lexemes_in_current_loop)
+    print("loop_label_start", loop_label_start)
+    print("operation", operation)
+    print("st_ident", st_ident)
+    print("condition", condition)
+    print("expression_lexeme", expression_lexeme)
+    print("loop_lex:", lexemes_in_current_loop)
 
-        loop_label_end = look_ahead[0]
+    loop_label_end = look_ahead[0]
 
-        if loop_label_start != loop_label_end:
-            raise StopExecution('that loop names are different')
+    if loop_label_start != loop_label_end:
+        raise StopExecution('that loop names are different')
+    
+    resulting_arg = 1
 
-        # match condition:
-            # IF TIL, EXECUTE THE LEXEMES WHILE EXPR IS FAIL
-        #     case 'TIL':
-        #         while resulting_arg[0] == 'FAIL':
-        #             resulting_arg = execute_loop(
-        #                 loop, head.lookup_symbol(st_ident))
+    match condition:
+        # IF TIL, EXECUTE THE LEXEMES WHILE EXPR IS FAIL
+        case 'TIL':
+            while resulting_arg[0] == 'FAIL':
+                resulting_arg = execute_loop(
+                    loop, head.lookup_symbol(st_ident))
 
-        # EXECUTE LOOP SHOULD:
-            # execute lexemes_in_current_loop, update the passed identifier_node, execute the expr based on updated value and return
+    # EXECUTE LOOP SHOULD:
+    #     execute lexemes_in_current_loop, update the passed identifier_node, execute the expr based on updated value and return
 
-            # IF WILE, EXECUTE THE LEXEMES WHILE EXPR IS WIN
-        #     case 'WILE':
-        #         while resulting_arg[0] == 'WIN':
-        #             print("WIL WILLEXECUTE")
-        #             resulting_arg = execute_loop(
-        #                 operation, head.lookup_symbol(st_ident))
+        # IF WILE, EXECUTE THE LEXEMES WHILE EXPR IS WIN
+        case 'WILE':
+            while resulting_arg[0] == 'WIN':
+                print("WIL WILLEXECUTE")
+                resulting_arg = execute_loop(
+                    operation, head.lookup_symbol(st_ident))
 
-        # LOOP FINISHES
-        matcht(look_ahead[0])
-        # return
+    # LOOP FINISHES
+    matcht(look_ahead[0])
+    # return
 
 
 def execute_loop(lexemes_in_current_loop, identifier_to_modify):
     print("LOOP EXECUTED")
     print(" >>>>", identifier_to_modify.name,
-          identifier_to_modify.value, "<<<<")
+            identifier_to_modify.value, "<<<<")
+    
 
-    pass
-
-    # st_ident = look_ahead[0]
-    # head = GetSymTableHead()
-    # modify_node = head.lookup_symbol(st_ident)
-    # # [GLOBAL NODE] we are now looking at the correct node/symbol in the symtable
-    # if modify_node:
-    #     if modify_node.data_type == 'Numbr' or modify_node.data_type == 'Numbar':
-    #         # if data_type can be cast to an enumerable type, assign it to an iterator var
-    #         iterator = modify_node.value
-    #         # print(temp_operand)
-    #     else:
-    #         raise StopExecution(
-    #             f'non-enumerable data type for loop operation')
-    # else:
-    #     raise StopExecution(f'looking for Numbr/Numbar for operation')
-
-    # matchc('Identifier')
-
-    # # LOOK for the condition of the loop to be met by the _iterator, store it to a variable
-    # # condition()
-
-    # expr()
-    # loop_codesection()
-    # end_loop()
+    expr()
+    loop_codesection()
+    end_loop()
 
 
-# def end_loop():
-#     matcht('IM OUTTA YR')
-#     matchc('Identifier')
+def end_loop():
+    matcht('IM OUTTA YR')
+    matchc('Identifier')
 
 
-# def operation():
-#     if look_ahead[0] == 'UPPIN':
-#         matcht('UPPIN')
+def operation():
+    if look_ahead[0] == 'UPPIN':
+        matcht('UPPIN')
 
-#     elif look_ahead[0] == 'NERFIN':
-#         matcht('NERFIN')
+    elif look_ahead[0] == 'NERFIN':
+        matcht('NERFIN')
 
 
-# def condition():
-#     if look_ahead[0] == 'TIL':
-#         matcht('TIL')
-#         return 'TIL'
+def condition():
+    if look_ahead[0] == 'TIL':
+        matcht('TIL')
+        return 'TIL'
 
-#     elif look_ahead[0] == 'WILE':
-#         matcht('WILE')
-#         return 'WILE'
+    elif look_ahead[0] == 'WILE':
+        matcht('WILE')
+        return 'WILE'
 
 
 # ================================ ACTUAL FUNCTION CALL FOR PARSE ===================================
 
-def parse(lexemes, st, pq, text_widget):
+def parse(lexemes, st, pq, text_widget, app):
     ReadTokens(lexemes)
     global look_ahead
     global symtable
@@ -1276,8 +1293,10 @@ def parse(lexemes, st, pq, text_widget):
     global func_tokens
     global print_queue
     global terminal
+    global root
     func_tokens = lexemes.fxntokens
     # print(func_tokens)
+    root = app
     terminal = text_widget
     symtable = st
     print_queue = pq
