@@ -151,7 +151,7 @@ def handle_errors_lexeme(lexemes):
 
 
 def handle_errors_syntax(printQ, token):
-    gui_output.delete(1.0, tk.END)
+    # gui_output.delete(1.0, tk.END)
     text_widgets[1].delete(1.0, tk.END)
     show_output(printQ)
     gui_output.insert(tk.END, "Error in interpreting token\n")

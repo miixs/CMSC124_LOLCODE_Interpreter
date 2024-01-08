@@ -143,7 +143,7 @@ def ImplicitTroofToNumbr(arg):
 
 def ImplicitYarnToNumber(arg):
     yarn_value = arg[0][1:-1]
-    print("yarnvalue:", yarn_value)
+    print("yarnvalue:", yarn_value, "arg:", arg)
     try:
         int_num = int(yarn_value)
         return (int_num, "Numbr")
@@ -176,9 +176,11 @@ def ImplicitArgToTroof(arg):
 def ImplicitArgToYarn(arg):
     print(arg[0])
     if arg[1] == "Noob":
-        return ('', 'Yarn')
+        return ('""', 'Yarn')
+    if arg[1] == 'Yarn':
+        return arg
     else:
-        return (str(arg[0]), 'Yarn')
+        return (f'"{str(arg[0])}"', 'Yarn')
 
 
 # ====================================== EXPLICIT TYPECASTING ==========================================
@@ -194,7 +196,7 @@ def ExplicitArgToNumbar(arg):
                 return float(yarn_value)
             except:
                 raise StopExecution(
-                    "given YARN cannot be typecasted to NUMBR/NUMBR")
+                    "given YARN cannot be typecasted to NUMBR/NUMBAR")
         case "Troof":
             if argval == 'WIN':
                 return float(1)
@@ -259,11 +261,11 @@ def ExplicitArgToYarn(arg):
     argval = arg[1]
     match argtype:
         case "Numbar":
-            return (str(argval))
+            return (f'"{str(argval)}"')
         case "Numbr":
-            return (str(argval))
+            return (f'"{str(argval)}"')
         case "Noob":
-            return ''
+            return '""'
         case _:
             raise StopExecution(
                 f'given {argtype} cannot be typecast into YARN')
@@ -601,13 +603,12 @@ def argument():
     match look_ahead[1]:
         case 'Identifier':
             matchc('Identifier')
-            print('coed is nihere')
             id = symtable.lookup_symbol(argument_val)
-            print("asdasd", id.value, id.data_type)
+            print("ID  FOUND", id.name, id.value, id.data_type)
             return (id.value, id.data_type)
         case 'Yarn_Literal':
             matchc('Yarn_Literal')
-            return (argument_val[1:-1], "Yarn")
+            return (argument_val, "Yarn")
         case 'Numbr_Literal':
             matchc('Numbr_Literal')
             return (argument_val, "Numbr")
@@ -639,7 +640,7 @@ def expr():
         case 'Multiple_Arity_Boolean':
             return (multiple_arity_boolean())
         case _:
-            raise StopExecution(f'missing an argument')
+            raise StopExecution(f'unknown command')
 
 
 def arithmetic_op():
@@ -661,10 +662,10 @@ def arithmetic_op():
     if arg2[1] == "Yarn":
         arg2 = ImplicitYarnToNumber(arg2)
 
-    if arg1[1] not in ['Numbr', 'Numbar']:
-        raise StopExecution("have given an invalid argument previously")
-    if arg2[1] not in ['Numbr', 'Numbar']:
-        raise StopExecution("have given an invalid argument previously")
+    # if arg1[1] not in ['Numbr', 'Numbar']:
+    #     raise StopExecution("have given an invalid argument previously")
+    # if arg2[1] not in ['Numbr', 'Numbar']:
+    #     raise StopExecution("have given an invalid argument previously")
 
     match arithmetic_operation:
         case 'SUM OF':
@@ -740,6 +741,7 @@ def comparison_op():
     else:
         arg2 = argument()
         # insert implicit typecasting before error msg
+        print("comp args", arg1[1], arg2[1])
         if arg1[1] != arg2[1] or (arg1[1] not in ['Numbr', 'Numbar']):
             raise StopExecution(
                 "that the arguments given before are not both NUMBRs/NUMBARs")
@@ -763,6 +765,7 @@ def relational_op(comparison_operation, arg1):
 
     arg2 = argument()
 
+    print("rel args", arg1[1], arg2[1])
     if arg1_v2[1] != arg2[1] or arg1_v2[1] not in ['Numbr', 'Numbar']:
         raise StopExecution(
             "that the arguments given before are not both NUMBRs/NUMBARs")
@@ -832,11 +835,11 @@ def output(param_type):  # print
     print_args.clear()
     if look_ahead[0] == 'VISIBLE':
         matcht('VISIBLE')
-
+        print('printing here...')
         print_output()
         # Put VISIBLE output to Print List
         if param_type == 'Actual':
-            output = str(' '.join(print_args))
+            output = str(''.join(print_args))
             terminal = GetTerminal()
             terminal.insert(
                 tk.END, f'{output}\n'
@@ -845,12 +848,11 @@ def output(param_type):  # print
 
 def print_output():  # print_arg
     arg = argument()
-    print(arg)
     try:
         arg = ImplicitArgToYarn(arg)
     except:
         raise StopExecution(f' cannot be cast to YARN for VISIBLE')
-    print_args.append(arg[0])
+    print_args.append(arg[0][1:-1])
     if look_ahead[0] == '+':
         matcht('+')
         print_output()

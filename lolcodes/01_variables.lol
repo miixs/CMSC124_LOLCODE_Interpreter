@@ -1,4 +1,3 @@
-BTW start of program
 HAI
     WAZZUP
         BTW variable dec
@@ -31,6 +30,11 @@ HAI
     VISIBLE SUM OF PRODUKT OF 3 AN 5 AN BIGGR OF DIFF OF 17 AN 2 AN 5
     VISIBLE BIGGR OF PRODUKT OF 11 AN 2 AN QUOSHUNT OF SUM OF 3 AN 5 AN 2
 KTHXBYE
+
+
+
+
+
 
 
 
