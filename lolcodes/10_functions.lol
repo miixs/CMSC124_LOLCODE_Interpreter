@@ -35,6 +35,8 @@ HAI
     I IZ nullReturn MKAY
     VISIBLE IT
 
+    GIMMEH input1
+
     VISIBLE "wazzap"
 
     VISIBLE name + num1 + num2
@@ -42,3 +44,7 @@ HAI
     num1 IS NOW A NUMBR
 
 KTHXBYE
+
+
+
+

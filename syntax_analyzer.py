@@ -85,6 +85,17 @@ def AssignDataType(classification):
             return 'Troof'
 
 
+def get_Input(event):
+    widget = GetTerminal()
+    text_content = widget.get("1.0", tk.END)
+    lines = text_content.split('\n')
+    input = lines[-2] if lines[-1] == '' else lines[-1]
+
+    print("Input:", input)
+
+    return input
+
+
 def GetTerminal():
     global terminal
     return terminal
@@ -329,7 +340,7 @@ def loop_codesection():
     while look_ahead[0] != 'IM OUTTA YR':
         match look_ahead[1]:
             case 'Input_Statement':
-                input()
+                input('')
             case 'Print_Statement':
                 output()
             case 'Multiple_Arity_Boolean':
@@ -378,7 +389,7 @@ def func_codesection(param_type, func_name):
     while look_ahead[0] != 'IF U SAY SO':
         match look_ahead[1]:
             case 'Input_Statement':
-                input()
+                input(param_type)
             case 'Print_Statement':
                 output(param_type)
             case 'Multiple_Arity_Boolean':
@@ -432,7 +443,7 @@ def codesection(type):
     while look_ahead[0] not in code_block_ender:
         match look_ahead[1]:
             case 'Input_Statement':
-                input()
+                input('Actual')
             case 'Print_Statement':
                 output('Actual')
             case 'Multiple_Arity_Boolean':
@@ -1012,15 +1023,25 @@ def return_noob(param_type):
     #         return
 
 
-def input():
+def input(param_type):
     global modify_node
     if look_ahead[0] == 'GIMMEH':
         matcht('GIMMEH')
-        matchc('Identifier')
+        
+        if param_type == "Actual":
 
-        st_ident = look_ahead[0]
-        head = GetSymTableHead()
-        modify_node = head.lookup_symbol(st_ident)
+            st_ident = look_ahead[0]
+            head = GetSymTableHead()
+            modify_node = head.lookup_symbol(st_ident)
+
+            # Check terminal for the next line
+            input = GetTerminal()
+            input_data = input.bind("<Return>", get_Input)
+
+            modify_node.value = str(input_data)
+            modify_node.data_type = "Yarn"
+            
+        matchc('Identifier')
 
 
 def if_then():
